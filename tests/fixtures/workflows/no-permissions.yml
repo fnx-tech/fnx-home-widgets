@@ -1,0 +1,9 @@
+name: no-permissions
+on:
+  pull_request_target:
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo hi

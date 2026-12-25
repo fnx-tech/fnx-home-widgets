@@ -1,0 +1,40 @@
+name: Ask for Fenix storage
+description: Ask Fenix for a Space to keep your widget's data in. This issue is public.
+title: "[Storage request] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This request is a public issue. Do not put a password, a key, an email address or anything private in it.
+        A Fenix reviewer makes your Space and an empty list, opens it for reading, and answers in this issue with your Space's address and how you get your login. The login and the read key are never written in the issue.
+        Everything stored in a Space is public, so keep no personal data in it.
+  - type: input
+    id: widget-id
+    attributes:
+      label: Widget id
+      description: The id of your widget, as in its widget.json. The Space is named after it.
+    validations:
+      required: true
+  - type: input
+    id: list-name
+    attributes:
+      label: List name
+      description: The name of the list your widget reads, for example exams.
+    validations:
+      required: true
+  - type: textarea
+    id: fields
+    attributes:
+      label: Fields of the list
+      description: The names of the fields each row has, one per line, for example course, date, time, hall.
+    validations:
+      required: true
+  - type: checkboxes
+    id: understood
+    attributes:
+      label: Before you send
+      options:
+        - label: I know everything stored in a Space is public.
+          required: true
+        - label: I wrote no password, key or email address in this issue.
+          required: true

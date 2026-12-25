@@ -1,0 +1,7 @@
+{
+  "name": "with-build",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}

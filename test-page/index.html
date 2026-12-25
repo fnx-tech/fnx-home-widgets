@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Widget test page</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: Cairo; src: url(../rulebook/fonts/cairo-arabic-200-1000.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; unicode-range: U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+@font-face { font-family: Cairo; src: url(../rulebook/fonts/cairo-latin-200-1000.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: Rubik; src: url(../rulebook/fonts/rubik-arabic-300-900.woff2) format("woff2"); font-weight: 300 900; font-display: swap; unicode-range: U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+@font-face { font-family: Rubik; src: url(../rulebook/fonts/rubik-latin-300-900.woff2) format("woff2"); font-weight: 300 900; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+/* The --fnx-* values are the sample theme the frame hands a widget; app.mjs swaps them with the Look buttons. */
+:root { --fnx-color-background: #ffffff; --fnx-color-text: #1a1a1a; --fnx-color-muted: #5f6368; --fnx-color-accent: #1a73e8; --fnx-color-border: #dadce0; --fnx-font-family: system-ui, sans-serif; --fnx-radius: 8px; }
+/* The page's own colours are the Fenix brand's; app.mjs sets color-scheme from the Look buttons, and light-dark() follows it. */
+:root { --background: light-dark(rgb(252 252 252), rgb(18 12 10)); --text: light-dark(rgb(64 64 64), rgb(245 238 235)); --text-muted: light-dark(rgb(92 91 91), rgb(197 191 188)); --border: light-dark(rgb(217 217 217), rgb(71 64 61)); --field-border: light-dark(rgb(140 140 140), rgb(139 133 130)); --surface: light-dark(rgb(255 255 255), rgb(44 37 34)); --surface-inset: light-dark(rgb(242 242 242), rgb(27 20 18)); --primary: rgb(153 34 17); --primary-hover: rgb(168 75 59); --primary-foreground: rgb(255 255 255); --primary-text: light-dark(rgb(139 31 15), rgb(245 140 122)); --secondary: rgb(235 156 50); --secondary-text: light-dark(rgb(120 76 11), rgb(235 156 50)); --success: light-dark(rgb(17 127 57), rgb(34 199 95)); --focus-ring: light-dark(rgb(139 31 15), rgb(245 140 122)); --font-display: "Cairo", ui-sans-serif, system-ui, sans-serif; --font-body: "Rubik", ui-sans-serif, system-ui, sans-serif; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overscroll-behavior: none; }
+body { margin: 0; background: var(--background); color: var(--text); font: 16px/1.65 var(--font-body); }
+::selection { background: rgb(235 156 50 / 0.35); }
+a { color: var(--primary-text); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.25; }
+.icon { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.wrap, main { max-width: 60rem; margin-inline: auto; padding-inline: 1.25rem; }
+/* The band is the homepage's astrolabe sky before dawn (fnx-home skyColours.ts): #181e32 its top, #f1eadc its light line. The drawing is masked out over the text column (--text-end), so none of its lines cross the words. */
+.band { --text-end: calc(max(0px, (100% - 60rem) / 2) + 40rem); position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(#181e32, #3c324e); color: #f1eadc; }
+.band::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url(../rulebook/art/sky.svg) 100% 0 / max(135%, 60rem) auto no-repeat; --fade: linear-gradient(to right, transparent var(--text-end), #000 calc(var(--text-end) + 8rem)); -webkit-mask-image: var(--fade); mask-image: var(--fade); }
+.band::after { content: ""; position: absolute; z-index: -1; inset-block-end: 0; inset-inline-end: 3%; height: 62%; aspect-ratio: 440 / 334; background: url(../rulebook/art/palms.svg) 0 0 / 100% 100% no-repeat; }
+@media (max-width: 48rem) { .band::after { display: none; } }
+[dir="rtl"] .band::before, [dir="rtl"] .band::after { transform: scaleX(-1); }
+.band .wrap { padding-block-end: 2.75rem; }
+.band a { color: inherit; }
+.band :focus-visible { outline-color: #f1eadc; }
+.top { display: flex; align-items: center; padding-block: 0.75rem; }
+.mark { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 2.75rem; font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; text-decoration: none; }
+.mark .icon { width: 1.6rem; height: 1.6rem; }
+h1 { font-size: clamp(2rem, 1.5rem + 2vw, 2.9rem); font-weight: 800; letter-spacing: -0.01em; margin: 1.5rem 0 0.5rem; }
+.intro { max-width: 38rem; margin: 0; color: rgb(241 234 220 / 0.86); }
+#rulebook-link { display: inline-flex; align-items: center; min-height: 2.75rem; margin-block-start: 0.5rem; }
+main { padding-block: 2rem 4rem; }
+.muted { color: var(--text-muted); }
+.bar { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin-block: 0 1.5rem; }
+.group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+.group legend { float: inline-start; padding: 0; font-family: var(--font-display); font-weight: 700; color: var(--text-muted); }
+.group button { font: inherit; min-height: 2.75rem; min-width: 5.5rem; padding: 0.35rem 1rem; border: 1px solid var(--field-border); background: var(--surface); color: inherit; cursor: pointer; }
+.group button:first-of-type { border-start-start-radius: 0.5rem; border-end-start-radius: 0.5rem; }
+.group button:last-of-type { border-start-end-radius: 0.5rem; border-end-end-radius: 0.5rem; margin-inline-start: -1px; }
+.group button:hover { background: var(--surface-inset); }
+.group button[aria-pressed="true"] { position: relative; background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.load { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+#drop { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0.35rem; border: 1.5px dashed var(--field-border); border-radius: 1rem; padding: 1.75rem 1.25rem 1.5rem; text-align: center; cursor: pointer; background: var(--surface); }
+#drop:hover, #drop.over { border-color: var(--primary-text); background: var(--surface-inset); }
+#drop svg { width: 4rem; height: 4rem; color: var(--primary-text); stroke-width: 1.8; }
+.drop-title { font-family: var(--font-display); font-size: 1.2rem; line-height: 1.35; }
+#drop input { display: block; margin: 0.8rem auto 0; max-width: 100%; min-width: 0; font: inherit; color: var(--text-muted); }
+#drop input::file-selector-button { font: inherit; min-height: 2.75rem; padding-inline: 1rem; margin-inline-end: 0.75rem; border: 1px solid var(--field-border); border-radius: 0.5rem; background: var(--background); color: var(--text); cursor: pointer; }
+#link-form { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+#link-form label { flex-basis: 100%; font-family: var(--font-display); font-weight: 700; }
+#link-input { flex: 1; min-width: 12rem; min-height: 2.75rem; font: inherit; padding: 0.35rem 0.75rem; border: 1px solid var(--field-border); border-radius: 0.5rem; background: var(--surface); color: inherit; direction: ltr; }
+#link-form button { font: inherit; font-weight: 600; min-height: 2.75rem; padding: 0.35rem 1.35rem; border: 0; border-radius: 0.5rem; background: var(--primary); color: var(--primary-foreground); cursor: pointer; }
+#link-form button:hover { background: var(--primary-hover); }
+#link-form .muted { flex-basis: 100%; font-size: 0.9rem; }
+#status { min-height: 1.6rem; margin-block: 1.25rem 0; font-weight: 600; }
+.head { display: flex; align-items: center; gap: 0.75rem; margin: 3rem 0 0.5rem; }
+.head h2 { font-size: 1.5rem; margin: 0; }
+.h-icon { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; flex: none; border-radius: 50%; background: var(--surface-inset); color: var(--primary-text); }
+.h-icon .icon { width: 1.3rem; height: 1.3rem; }
+h3 { font-size: 1.1rem; margin: 1.75rem 0 0.4rem; }
+#boxes { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; margin-block-start: 1rem; padding: 1.5rem; border-radius: 1rem; background: var(--fnx-color-background); border: 1px solid var(--border); }
+#boxes:empty { display: none; }
+.box figure { margin: 0; }
+.box figcaption { font-size: 0.85rem; color: var(--fnx-color-muted); margin-bottom: 0.4rem; direction: ltr; unicode-bidi: plaintext; }
+.box iframe { border-radius: var(--fnx-radius); outline: 1px solid var(--fnx-color-border); }
+.summary { font-family: var(--font-display); font-size: 1.15rem; margin-block: 0.75rem 0.25rem; }
+.summary-ok { color: var(--success); font-weight: 700; }
+.summary-fail { color: var(--primary-text); font-weight: 700; }
+.size { color: var(--text-muted); margin-block-start: 0; }
+ul.problems, ul.later { list-style: none; padding: 0; margin: 0; }
+.finding { border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.75rem 1rem; margin-block: 0.6rem; background: var(--surface); }
+.finding strong { font-family: var(--font-display); color: var(--primary-text); margin-inline-end: 0.25rem; }
+.level { display: inline-block; font-size: 0.78rem; font-weight: 600; line-height: 1.5; padding: 0 0.55rem; border: 1px solid currentColor; border-radius: 999px; margin-inline-end: 0.35rem; }
+.finding-fail { border-color: var(--primary-text); }
+.finding-fail .level { color: var(--primary-text); }
+.finding-note .level { color: var(--secondary-text); }
+.finding-skipped { color: var(--text-muted); background: transparent; }
+.finding-skipped strong { color: inherit; }
+.finding p { margin: 0.3rem 0 0; }
+.fix { background: var(--surface-inset); border-radius: 0.5rem; padding: 0.5rem 0.75rem; margin-block-start: 0.5rem; }
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="top"><a class="mark" href="../index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 18.5h19"/><path d="M5 18.5a7 7 0 0 1 14 0"/><path d="M8.2 18.5a3.8 3.8 0 0 1 7.6 0"/><path d="M12 11.5V9.5M7 13.5 5.6 12.1M17 13.5l1.4-1.4"/><circle cx="12" cy="5" r=".9"/></svg>fnx.tools</a></div>
+    <h1 data-word="title">Widget test page</h1>
+    <p class="intro" data-word="intro">Drop in your built widget, or paste a link to it, and see it at every size it offers, in English and Arabic, light and dark. Nothing is uploaded: the widget runs in your browser only.</p>
+    <p><a id="rulebook-link" href="../rulebook/pages/en.html" data-word="rulebook">Read the rulebook</a></p>
+  </div>
+</header>
+<main>
+  <div class="bar">
+    <fieldset class="group">
+      <legend data-word="language">Language</legend>
+      <span><button type="button" data-language="en" data-word="langEn">English</button><button type="button" data-language="ar" data-word="langAr">العربية</button></span>
+    </fieldset>
+    <fieldset class="group">
+      <legend data-word="theme">Look</legend>
+      <span><button type="button" data-mode="light" data-word="light">Light</button><button type="button" data-mode="dark" data-word="dark">Dark</button></span>
+    </fieldset>
+  </div>
+
+  <div class="load">
+    <label id="drop" for="files">
+      <svg class="icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M23 4h13l8 8v18a2 2 0 0 1-2 2H23a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M36 4v8h8M26 17h12M26 22h8"/><path d="M32.5 37v12M27.5 44.5l5 5 5-5"/><path d="M8 44v12a3 3 0 0 0 3 3h43a3 3 0 0 0 3-3V44"/></svg>
+      <strong class="drop-title" data-word="dropTitle">Drop your widget files here, or choose them</strong>
+      <span class="muted" data-word="dropHelp">The built file (for example widget.js). Its first line carries the widget info and words.</span>
+      <input id="files" type="file" multiple>
+    </label>
+
+    <form id="link-form">
+      <label for="link-input" data-word="linkLabel">Or paste a link to the built file</label>
+      <input id="link-input" type="url" inputmode="url" placeholder="https://">
+      <button type="submit" data-word="linkButton">Open</button>
+      <span class="muted" data-word="linkHelp">The link to the built file. Its first line carries the widget info and words.</span>
+    </form>
+  </div>
+
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <div class="head"><span class="h-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="4.5" rx="1.2"/><rect x="13.5" y="11" width="7" height="9.5" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/></svg></span><h2 data-word="sizesTitle">Sizes</h2></div>
+  <p class="muted" data-word="frameHolder">The widget is shown in a sealed frame: it has no storage of its own and no access to this page.</p>
+  <div id="boxes"></div>
+  <p id="notice" class="muted" role="status" aria-live="polite"></p>
+
+  <div class="head"><span class="h-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="m8.2 12.3 2.6 2.6 5-5.4"/></svg></span><h2 data-word="findingsTitle">Checks</h2></div>
+  <div id="findings"></div>
+</main>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>

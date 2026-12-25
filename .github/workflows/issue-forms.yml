@@ -1,0 +1,67 @@
+name: Issue forms
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+
+jobs:
+  label:
+    if: startsWith(github.event.issue.title, '[Stable request] ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.issue.number }}
+      ISSUE_BODY: ${{ github.event.issue.body }}
+    steps:
+      - name: Label the request and check the widget exists in the store
+        run: |
+          set -euo pipefail
+
+          reply() {
+            gh issue comment "$NUMBER" --repo "$REPO" --body "$1"
+          }
+
+          field() {
+            printf '%s\n' "$ISSUE_BODY" | tr -d '\r' | awk -v heading="### $1" '
+              $0 == heading { found = 1; next }
+              found && /^### / { exit }
+              found && NF { print; exit }
+            '
+          }
+
+          gh label create stable-request --repo "$REPO" --description "A request to review a widget version for Stable" 2>/dev/null || true
+          gh issue edit "$NUMBER" --repo "$REPO" --add-label stable-request
+
+          id="$(field 'Widget id')"
+          version="$(field 'Version')"
+
+          if ! printf '%s' "$id" | grep -Eq '^[a-z0-9-]{1,40}$'; then
+            reply "The widget id is missing or not valid. A widget id uses only lowercase letters, digits and hyphens. Please open a new request with the right id."
+            exit 0
+          fi
+          if ! printf '%s' "$version" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'; then
+            reply "The version is missing or not valid. A version is three whole numbers joined by dots, for example 1.0.0. Please open a new request with the right version."
+            exit 0
+          fi
+
+          if ! gh api -H "Accept: application/vnd.github.raw" "repos/$REPO/contents/store.json?ref=store" > store.json 2>/dev/null; then
+            reply "The store list could not be read, so the request could not be checked. A reviewer will look at it."
+            exit 0
+          fi
+
+          if ! jq -e --arg id "$id" '.widgets[] | select(.id == $id)' store.json > /dev/null; then
+            reply "Widget not found: there is no widget with this id in the store. Check the id in the store and open a new request."
+            exit 0
+          fi
+          if ! jq -e --arg id "$id" --arg v "$version" '.widgets[] | select(.id == $id) | .versions[] | select(.version == $v)' store.json > /dev/null; then
+            reply "Version not found: the store has no such version of this widget. Check the version in the store and open a new request."
+            exit 0
+          fi

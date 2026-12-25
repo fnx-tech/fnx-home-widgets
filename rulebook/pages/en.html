@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The widget rulebook</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: Cairo; src: url(../fonts/cairo-arabic-200-1000.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; unicode-range: U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+@font-face { font-family: Cairo; src: url(../fonts/cairo-latin-200-1000.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: Rubik; src: url(../fonts/rubik-arabic-300-900.woff2) format("woff2"); font-weight: 300 900; font-display: swap; unicode-range: U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+@font-face { font-family: Rubik; src: url(../fonts/rubik-latin-300-900.woff2) format("woff2"); font-weight: 300 900; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+:root { color-scheme: light dark; --background: 252 252 252; --text: 64 64 64; --text-muted: 92 91 91; --border: 217 217 217; --surface: 255 255 255; --surface-inset: 242 242 242; --primary: 153 34 17; --primary-hover: 168 75 59; --primary-foreground: 255 255 255; --primary-text: 139 31 15; --secondary: 235 156 50; --secondary-text: 120 76 11; --info: 35 94 226; --focus-ring: 139 31 15; --overlay: 0 0 0; --font-display: "Cairo", ui-sans-serif, system-ui, sans-serif; --font-body: "Rubik", ui-sans-serif, system-ui, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --background: 18 12 10; --text: 245 238 235; --text-muted: 197 191 188; --border: 71 64 61; --surface: 44 37 34; --surface-inset: 27 20 18; --primary-text: 245 140 122; --secondary-text: 235 156 50; --info: 140 173 244; --focus-ring: 245 140 122; } }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overscroll-behavior: none; }
+body { margin: 0; background: rgb(var(--background)); color: rgb(var(--text)); font: 16px/1.7 var(--font-body); -webkit-text-size-adjust: 100%; }
+::selection { background: rgb(var(--secondary) / 0.35); }
+a { color: rgb(var(--primary-text)); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid rgb(var(--focus-ring)); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.25; text-wrap: balance; }
+p, li { text-wrap: pretty; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+code { font-size: 0.86em; background: rgb(var(--surface-inset)); padding: 0.08rem 0.35rem; border-radius: 0.3rem; direction: ltr; unicode-bidi: isolate; overflow-wrap: break-word; }
+pre { background: rgb(var(--surface-inset)); border: 1px solid rgb(var(--border)); border-radius: 0.75rem; padding: 1rem 1.1rem; overflow-x: auto; overflow-y: hidden; overscroll-behavior: none; direction: ltr; text-align: start; font-size: 0.82rem; line-height: 1.6; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icon { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.25em; }
+.wrap { max-width: 72rem; margin-inline: auto; padding-inline: 1.25rem; }
+.band { --text-end: calc(max(0px, (100% - 72rem) / 2) + 42rem); position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(#181e32, #3c324e); color: #f1eadc; }
+.band::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url(../art/sky.svg) 50% 100% / cover no-repeat; --fade: linear-gradient(to right, transparent var(--text-end), #000 calc(var(--text-end) + 8rem)); -webkit-mask-image: var(--fade); mask-image: var(--fade); }
+.band::after { content: ""; position: absolute; z-index: -1; inset-block-end: max(6vw, 9.6%); inset-inline-end: 3%; height: max(20.9vw, 33.4%); aspect-ratio: 440 / 334; background: url(../art/palms.svg) 0 0 / 100% 100% no-repeat; }
+[dir="rtl"] .band::before, [dir="rtl"] .band::after { transform: scaleX(-1); }
+.band a { color: inherit; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.75rem; }
+.mark { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 2.75rem; font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; text-decoration: none; }
+.mark .icon { width: 1.6rem; height: 1.6rem; }
+.switch { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid rgb(241 234 220 / 0.55); border-radius: 0.5rem; background: #181e32; text-decoration: none; }
+.switch:hover { background: rgb(241 234 220 / 0.12); }
+.band :focus-visible { outline-color: #f1eadc; }
+
+.band-page .wrap { padding-block-end: 2.5rem; }
+.band-page::before { background-position: 100% 0; background-size: max(135%, 60rem) auto; }
+.band-page::after { inset-block-end: 0; inset-inline-end: 3%; height: 62%; }
+@media (max-width: 48rem) { .band-page::after { display: none; } }
+.band h1 { font-size: clamp(2rem, 1.5rem + 2vw, 2.9rem); font-weight: 800; letter-spacing: -0.01em; margin: 1.75rem 0 0.25rem; max-width: 34rem; }
+.band .version { margin: 0; color: rgb(241 234 220 / 0.82); }
+.layout { display: grid; gap: 2rem; max-width: 72rem; margin-inline: auto; padding: 2rem 1.25rem 5rem; }
+main { min-width: 0; }
+.toc { border: 1px solid rgb(var(--border)); border-radius: 0.75rem; padding: 0.9rem 1rem 0.6rem; }
+.toc strong { font-family: var(--font-display); color: rgb(var(--text-muted)); font-size: 0.9rem; }
+.toc ol { list-style: none; padding: 0; margin: 0.4rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+.toc a { display: flex; align-items: center; gap: 0.65rem; min-height: 2.75rem; padding-inline: 0.5rem; border-radius: 0.5rem; color: rgb(var(--text)); text-decoration: none; line-height: 1.3; }
+.toc .icon { color: rgb(var(--primary-text)); }
+@media (min-width: 64rem) {
+  .layout { grid-template-columns: 15rem minmax(0, 46rem); justify-content: center; column-gap: 4rem; padding-block-start: 3rem; }
+  .toc { position: sticky; inset-block-start: 1.5rem; align-self: start; border: 0; padding: 0; }
+  .toc ol { grid-template-columns: 1fr; }
+}
+.lede { font-size: 1.1rem; margin-block: 0 1.5rem; }
+h2 { display: flex; align-items: center; gap: 0.75rem; font-size: 1.6rem; font-weight: 700; margin: 4rem 0 1rem; }
+.next h2 { font-size: 1.25rem; margin-block-start: 2rem; }
+.h-icon { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; flex: none; border-radius: 50%; background: rgb(var(--surface-inset)); color: rgb(var(--primary-text)); }
+.h-icon .icon { width: 1.3rem; height: 1.3rem; }
+h3 { font-size: 1.15rem; margin-block: 1.75rem 0.4rem; }
+ol.files { list-style: none; padding: 0; margin: 1rem 0; border-block-start: 1px solid rgb(var(--border)); }
+ol.files li { display: grid; gap: 0.15rem 1.25rem; padding-block: 0.7rem; border-block-end: 1px solid rgb(var(--border)); }
+.file { display: flex; align-items: center; gap: 0.5rem; min-width: 0; color: rgb(var(--text-muted)); }
+.file code { min-width: 0; }
+.file code { color: rgb(var(--text)); }
+@media (min-width: 40rem) { ol.files li { grid-template-columns: 17rem 1fr; } }
+.never { background: rgb(var(--surface-inset)); border-radius: 0.75rem; padding: 0.25rem 1.25rem 0.5rem; margin-block-start: 1.5rem; }
+.never h3 { margin-block-start: 1rem; }
+.scroll { position: relative; overflow-x: auto; overflow-y: hidden; overscroll-behavior: none; border: 1px solid rgb(var(--border)); border-radius: 0.75rem; margin-block: 1rem; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; line-height: 1.55; }
+th, td { padding: 0.6rem 0.8rem; text-align: start; vertical-align: top; }
+thead th { font-family: var(--font-display); background: rgb(var(--surface-inset)); white-space: nowrap; border-block-end: 1px solid rgb(var(--border)); }
+tbody tr + tr > * { border-block-start: 1px solid rgb(var(--border)); }
+td:first-child code { white-space: nowrap; }
+td ul { margin: 0; padding-inline-start: 1.1rem; }
+.scroll td a { display: inline-flex; align-items: center; min-width: 2.75rem; min-height: 2.75rem; }
+.swatch { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 50%; border: 1px solid rgb(var(--text-muted) / 0.5); vertical-align: -0.1rem; margin-inline-end: 0.4rem; }
+.rule { display: grid; grid-template-columns: 5.25rem minmax(0, 1fr); column-gap: 1.25rem; padding-block: 1.5rem; border-block-start: 1px solid rgb(var(--border)); }
+.rule > * { grid-column: 2; }
+.rule h3 { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; margin: 0; font-size: 1.25rem; }
+.rule-id { font-family: var(--font-display); font-weight: 800; font-size: 1rem; color: rgb(var(--primary-text)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rule p { margin-block: 0.6rem; }
+.kind { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; font-size: 0.875rem; color: rgb(var(--text-muted)); margin-block-start: 0.35rem; }
+.badge { font-weight: 600; font-size: 0.8rem; line-height: 1.5; padding: 0.05rem 0.6rem; border: 1px solid currentColor; border-radius: 999px; }
+.kind-check .badge { color: rgb(var(--primary-text)); }
+.kind-advice .badge { color: rgb(var(--secondary-text)); }
+.kind-information .badge { color: rgb(var(--info)); }
+.place { white-space: nowrap; }
+.place .icon { margin-inline-end: 0.25rem; }
+.place .icon { color: rgb(var(--secondary-text)); }
+.fix { background: rgb(var(--surface-inset)); border-radius: 0.6rem; padding: 0.7rem 1rem; }
+.fix strong { color: rgb(var(--primary-text)); }
+.rule .said { font-size: 0.9rem; color: rgb(var(--text-muted)); margin-block-end: 0.2rem; }
+ul.messages { margin-block: 0; padding-inline-start: 1.2rem; font-size: 0.9rem; color: rgb(var(--text-muted)); }
+@media (max-width: 40rem) {
+  .rule { grid-template-columns: minmax(0, 1fr); }
+  .rule > * { grid-column: 1; }
+  .rule h3 { display: block; }
+  .rule-id { display: block; }
+}
+.matrix th { text-align: center; vertical-align: middle; }
+.matrix td { text-align: center; vertical-align: middle; }
+.matrix tbody th { text-align: start; font-weight: 400; font-family: var(--font-body); }
+.matrix .rid { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 0; margin-inline-end: 0.35rem; font-weight: 600; }
+.matrix thead th { white-space: normal; font-size: 0.8rem; line-height: 1.3; }
+.matrix thead tr + tr th { font-family: var(--font-body); font-weight: 600; min-width: 6.5rem; }
+.matrix thead .icon { display: block; margin: 0 auto 0.3rem; width: 1.3rem; height: 1.3rem; color: rgb(var(--secondary-text)); }
+.dot { display: inline-block; width: 0.85rem; height: 0.85rem; border-radius: 50%; background: rgb(var(--secondary)); border: 1.5px solid rgb(var(--secondary-text)); vertical-align: middle; }
+.nobody { color: rgb(var(--text-muted)); font-style: italic; }
+.matrix .rule-col { text-align: start; }
+.next ul { padding-inline-start: 1.2rem; margin-block: 0; }
+.next li + li { margin-block-start: 0.35rem; }
+.next-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.next .soon { color: rgb(var(--text-muted)); }
+.shot { margin: 1.25rem 0 0; }
+.shot-link { display: block; padding: 0.75rem; background: rgb(var(--surface-inset)); border-radius: 1rem; }
+.shot img { display: block; width: 100%; height: auto; border: 1px solid rgb(var(--border)); border-radius: 0.6rem; }
+.lanes { display: grid; gap: 0.75rem; margin-block: 1.25rem; padding: 1rem 1.25rem; border: 1px solid rgb(var(--border)); border-radius: 0.75rem; }
+.lane { display: grid; gap: 0.35rem; }
+.lane-name { font-family: var(--font-display); font-weight: 700; font-size: 0.9rem; color: rgb(var(--text-muted)); }
+.lane-line { display: flex; align-items: center; color: rgb(var(--primary-text)); }
+.lane-line::before { content: ""; flex: 1; border-block-start: 1.5px solid currentColor; }
+.back .lane-line { flex-direction: row-reverse; }
+.lane-types { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.back .lane-types { justify-content: flex-end; }
+.chev { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; margin-inline-start: -0.55rem; }
+.back .chev, [dir="rtl"] .chev { transform: scaleX(-1); }
+.back .chev { margin-inline: 0 -0.55rem; }
+[dir="rtl"] .back .chev { transform: none; }
+.toc a:hover { background: rgb(var(--surface-inset)); }
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false"><defs><symbol id="i-astrolabe" viewBox="0 0 24 24"><path d="M2.5 18.5h19"/><path d="M5 18.5a7 7 0 0 1 14 0"/><path d="M8.2 18.5a3.8 3.8 0 0 1 7.6 0"/><path d="M12 11.5V9.5M7 13.5 5.6 12.1M17 13.5l1.4-1.4"/><circle cx="12" cy="5" r=".9"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7v11a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9a1.5 1.5 0 0 0-1.5-1.5H11.5L9.5 5H4.5A1.5 1.5 0 0 0 3 6.5z"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M8.5 12h7M8.5 15.5h7M8.5 8.5H11"/></symbol><symbol id="i-messages" viewBox="0 0 24 24"><path d="M4 8.5h15.5M16 5l3.5 3.5L16 12"/><path d="M20 15.5H4.5M8 12l-3.5 3.5L8 19"/></symbol><symbol id="i-helper" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="1.5"/><path d="M15.5 8.5v-3A1.5 1.5 0 0 0 14 4H5.5A1.5 1.5 0 0 0 4 5.5V14a1.5 1.5 0 0 0 1.5 1.5h3"/></symbol><symbol id="i-rules" viewBox="0 0 24 24"><path d="M10.5 6.5H20M10.5 12H20M10.5 17.5H20"/><path d="m4 6.6 1.3 1.3L7.6 5.4M4 12.1l1.3 1.3 2.3-2.5M4 17.6l1.3 1.3 2.3-2.5"/></symbol><symbol id="i-places" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M12 5h6l2.2 2.5L18 10h-6M12 12.5H6l-2.2 2.5L6 17.5h6"/></symbol><symbol id="i-frame" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18"/><rect x="6.5" y="11.5" width="5.5" height="5.5" rx="1"/></symbol><symbol id="i-checks" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.2 12.3 2.6 2.6 5-5.4"/></symbol><symbol id="i-reviewer" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol></defs></svg>
+<header class="band band-page"><div class="wrap">
+<div class="top"><a class="mark" href="../../index.html" title="The start page of the widget store"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-astrolabe"/></svg>fnx.tools</a><a class="switch" href="ar.html" hreflang="ar" lang="ar" title="This page in another language">العربية</a></div>
+<h1>The widget rulebook</h1>
+<p class="version">Rules version: 1</p>
+</div></header>
+<div class="layout">
+<nav class="toc" aria-label="Contents"><strong>Contents</strong><ol><li><a href="#folder"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg>The folder</a></li><li><a href="#info"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"/></svg>The info file: widget.json</a></li><li><a href="#messages"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-messages"/></svg>Messages and CSS variables</a></li><li><a href="#helper"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-helper"/></svg>The helper file</a></li><li><a href="#rules"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-rules"/></svg>The rules</a></li><li><a href="#checks"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-places"/></svg>Where each rule is checked</a></li></ol></nav>
+<main>
+<p class="lede">This is everything you need to publish a widget in the fnx.tools store: what goes in the folder, what the info file says, how the widget talks to the page, and every rule the checks apply. Each rule says what to do and why. You do not need to have published anything before.</p>
+<section class="next" aria-labelledby="next"><h2 id="next">Where to go next</h2>
+<ul>
+<li><a class="next-link" href="../../test-page/index.html">The test page: drop in your built widget and see it at every size, in both languages, light and dark.</a></li>
+<li><a class="next-link" href="https://fnx.tools/learn/first-widget/">The starter guide: make your first widget step by step, from a free GitHub account to the store.</a></li>
+<li><a class="next-link" href="https://github.com/fnx-tech/fnx-home-widget-examples">The examples: six versions of one widget, the exam calendar, each reading its list from a different place.</a></li>
+<li class="soon">The shared Fenix parts are coming; nothing to link yet.</li>
+</ul>
+<figure class="shot"><a href="../../test-page/index.html" class="shot-link" tabindex="-1"><picture><source srcset="../art/test-page-en-dark.webp" media="(prefers-color-scheme: dark)"><img src="../art/test-page-en.webp" width="1200" height="750" alt="The test page with the exam calendar widget open at its three sizes, and the checks below it." decoding="async"></picture></a></figure>
+</section>
+<section id="folder"><h2><span class="h-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg></span>The folder</h2><p>A widget is one folder in your own public GitHub repo. The store points at it; it never copies it. These are its parts.</p><ol class="files"><li><span class="file"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><code>widget.json</code></span><span><span class="vh">: </span>The info file. What the store and the page show before the widget runs.</span></li><li><span class="file"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><code>the entry file</code></span><span><span class="vh">: </span>The one built file the widget runs. widget.json names it in the field entry.</span></li><li><span class="file"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><code>words/en.json and words/ar.json</code></span><span><span class="vh">: </span>Every word the widget shows, in English and in Arabic, under the same keys.</span></li><li><span class="file"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><code>icon.svg</code></span><span><span class="vh">: </span>The icon the store shows.</span></li><li><span class="file"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><code>README.md</code></span><span><span class="vh">: </span>What the widget does, and what it contacts and why.</span></li><li><span class="file"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><code>LICENSE</code></span><span><span class="vh">: </span>The MIT licence text. Every store widget is MIT.</span></li><li><span class="file"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><code>package.json and a lock file</code></span><span><span class="vh">: </span>Only when the widget installs npm packages: commit package-lock.json, pnpm-lock.yaml or yarn.lock beside package.json.</span></li></ol>
+<div class="never"><h3>What a widget does not do</h3><p>It does not store data on its own, load other scripts, reach another widget or the page, or contact an address it did not declare. The sections below say why and what to do instead.</p></div></section>
+<section id="info"><h2><span class="h-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"/></svg></span>The info file: widget.json</h2><p>A plain JSON file with these fields and no others. Here is a complete one.</p><pre><code>{
+  &quot;id&quot;: &quot;clock-plus&quot;,
+  &quot;name&quot;: {
+    &quot;en&quot;: &quot;Clock&quot;,
+    &quot;ar&quot;: &quot;ساعة&quot;
+  },
+  &quot;author&quot;: &quot;Sara&quot;,
+  &quot;sizes&quot;: [
+    {
+      &quot;w&quot;: 2,
+      &quot;h&quot;: 1
+    },
+    {
+      &quot;w&quot;: 4,
+      &quot;h&quot;: 2
+    }
+  ],
+  &quot;outside&quot;: [
+    {
+      &quot;address&quot;: &quot;https://api.example.com/time&quot;,
+      &quot;reason&quot;: {
+        &quot;en&quot;: &quot;Reads the time zone&quot;,
+        &quot;ar&quot;: &quot;يقرأ المنطقة الزمنية&quot;
+      },
+      &quot;when&quot;: &quot;When the widget opens&quot;
+    }
+  ],
+  &quot;storage&quot;: &quot;none&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;entry&quot;: &quot;dist/index.js&quot;
+}</code></pre>
+<h3>The fields</h3><div class="scroll"><table><thead><tr><th>Field</th><th>Required</th><th>What it holds</th></tr></thead><tbody><tr><td><code>id</code></td><td>Yes</td><td>Lowercase letters, digits and hyphens, at most 40. The same as the name of your pointer file in the store.</td></tr><tr><td><code>name</code></td><td>Yes</td><td>The widget name, as { &quot;en&quot;: &quot;...&quot;, &quot;ar&quot;: &quot;...&quot; }. Both are required.</td></tr><tr><td><code>author</code></td><td>Yes</td><td>Your name as it shows in the store.</td></tr><tr><td><code>sizes</code></td><td>Yes</td><td>The boxes the widget offers, in grid cells, as { &quot;w&quot;: 2, &quot;h&quot;: 1 }. One to three sizes; none wider than 20 columns.</td></tr><tr><td><code>outside</code></td><td>Yes</td><td>Every outside address the widget contacts. Each has an address (https, no wildcard), a reason (why, as { &quot;en&quot;: &quot;...&quot;, &quot;ar&quot;: &quot;...&quot; }, both required) and a when (at which moment). An empty list when it contacts none.</td></tr><tr><td><code>storage</code></td><td>Yes</td><td>Where the widget keeps its data: none, fenix (Fenix space) or own (an address of your own, which must also be in outside).</td></tr><tr><td><code>version</code></td><td>Yes</td><td>Three whole numbers joined by dots, such as 1.2.0. It changes whenever the commit in the pointer changes.</td></tr><tr><td><code>react</code></td><td></td><td>Optional. true when the widget uses the shared React file; leave it out otherwise.</td></tr><tr><td><code>entry</code></td><td>Yes</td><td>The path of the one file the widget runs, such as dist/index.js.</td></tr></tbody></table></div>
+<p>The field react is optional. With &quot;react&quot;: true, the page puts React 19.3 and React DOM into the widget's frame before the widget's code. The widget finds React and ReactDOM as globals. It must not bundle React itself or try to download it. The shared file is not counted in the size limit. A widget that does not set the field gets no React.</p></section>
+<section id="messages"><h2><span class="h-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-messages"/></svg></span>Messages and CSS variables</h2><p>The widget and the frame talk with a short list of messages and nothing else. Every message is an object with a type field plus the fields listed here. You may use the helper file below or write them by hand.</p><p>Every message is an object with a type field holding the message's type, plus the fields listed for it.</p>
+<div class="lanes" aria-hidden="true"><div class="lane"><span class="lane-name">frame to widget</span><span class="lane-line"><svg class="chev" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></span><span class="lane-types"><code>fnx:settings</code><code>fnx:size</code><code>fnx:language</code><code>fnx:theme</code></span></div><div class="lane back"><span class="lane-name">widget to frame</span><span class="lane-line"><svg class="chev" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></span><span class="lane-types"><code>fnx:ready</code><code>fnx:save</code></span></div></div>
+<div class="scroll"><table><thead><tr><th>Type</th><th>Direction</th><th>Fields</th><th>What it holds</th></tr></thead><tbody><tr><td><code>fnx:ready</code></td><td>widget to frame</td><td>none</td><td>The widget can now hear messages. The frame sends settings, size, language and theme only after this.</td></tr><tr><td><code>fnx:settings</code></td><td>frame to widget</td><td><ul><li><code>settings</code> (object): The settings object as stored. Empty when nothing was saved yet.</li></ul></td><td>The widget's own saved settings, as last stored.</td></tr><tr><td><code>fnx:size</code></td><td>frame to widget</td><td><ul><li><code>size</code> (string): The size key, width and height in grid cells, as &quot;WxH&quot; (for example &quot;2x1&quot;).</li><li><code>w</code> (integer): Width in grid cells.</li><li><code>h</code> (integer): Height in grid cells.</li></ul></td><td>The box the widget is drawn in, sent first and again when the visitor resizes it.</td></tr><tr><td><code>fnx:language</code></td><td>frame to widget</td><td><ul><li><code>code</code> (string): The language code: en or ar.</li><li><code>direction</code> (string): The reading direction: ltr, or rtl for Arabic.</li></ul></td><td>The page's language, sent first and again when the visitor changes it.</td></tr><tr><td><code>fnx:theme</code></td><td>frame to widget</td><td><ul><li><code>mode</code> (string): light or dark.</li><li><code>variables</code> (object): The values of the CSS variables listed in cssVariables, by variable name. The frame also sets them on the widget's root element.</li></ul></td><td>The page's look, sent first and again when it changes.</td></tr><tr><td><code>fnx:save</code></td><td>widget to frame</td><td><ul><li><code>settings</code> (object): The whole new settings object, not only what changed. At most 64 KB.</li></ul></td><td>Save my settings. The only thing a widget can ask the frame to do.</td></tr></tbody></table></div>
+<h3>CSS variables</h3><p>The frame also hands the page's colours, font and corner radius to the widget as these CSS variables. Using them is your choice. Sample values:</p>
+<div class="scroll"><table><thead><tr><th>Variable</th><th>What it holds</th><th>Light</th><th>Dark</th></tr></thead><tbody><tr><td><code>--fnx-color-background</code></td><td>The page's background colour.</td><td><span class="swatch" style="background:#ffffff"></span><code>#ffffff</code></td><td><span class="swatch" style="background:#17181a"></span><code>#17181a</code></td></tr><tr><td><code>--fnx-color-text</code></td><td>The main text colour.</td><td><span class="swatch" style="background:#1a1a1a"></span><code>#1a1a1a</code></td><td><span class="swatch" style="background:#ececec"></span><code>#ececec</code></td></tr><tr><td><code>--fnx-color-muted</code></td><td>The colour of secondary text.</td><td><span class="swatch" style="background:#5f6368"></span><code>#5f6368</code></td><td><span class="swatch" style="background:#9aa0a6"></span><code>#9aa0a6</code></td></tr><tr><td><code>--fnx-color-accent</code></td><td>The accent colour, for buttons and highlights.</td><td><span class="swatch" style="background:#1a73e8"></span><code>#1a73e8</code></td><td><span class="swatch" style="background:#8ab4f8"></span><code>#8ab4f8</code></td></tr><tr><td><code>--fnx-color-border</code></td><td>The colour of lines and borders.</td><td><span class="swatch" style="background:#dadce0"></span><code>#dadce0</code></td><td><span class="swatch" style="background:#3c4043"></span><code>#3c4043</code></td></tr><tr><td><code>--fnx-font-family</code></td><td>The page's font family.</td><td><code>system-ui, sans-serif</code></td><td><code>system-ui, sans-serif</code></td></tr><tr><td><code>--fnx-radius</code></td><td>The page's corner radius.</td><td><code>8px</code></td><td><code>8px</code></td></tr></tbody></table></div></section>
+<section id="helper"><h2><span class="h-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-helper"/></svg></span>The helper file</h2><p>An optional small file that wraps the messages, so you write &quot;when the settings arrive, do this&quot; and &quot;save these settings&quot;. Copy it into your widget; do not load it from an address, because the frame blocks every address you did not declare. Copy this text into a file named fnx-widget.js:</p><pre><code>// fnx-widget.js: the optional helper for widgets. Copy it into your widget; do not load it from an address (the frame blocks undeclared addresses).
+((root) =&gt; {
+  const TYPES = {
+    ready: 'fnx:ready',
+    settings: 'fnx:settings',
+    size: 'fnx:size',
+    language: 'fnx:language',
+    theme: 'fnx:theme',
+    save: 'fnx:save',
+  };
+
+  const INCOMING = {
+    'fnx:settings': { name: 'settings', pick: (m) =&gt; m.settings },
+    'fnx:size': { name: 'size', pick: (m) =&gt; ({ size: m.size, w: m.w, h: m.h }) },
+    'fnx:language': { name: 'language', pick: (m) =&gt; ({ code: m.code, direction: m.direction }) },
+    'fnx:theme': { name: 'theme', pick: (m) =&gt; ({ mode: m.mode, variables: m.variables }) },
+  };
+
+  const create = (win) =&gt; {
+    const handlers = {};
+    const latest = {};
+
+    win.addEventListener('message', (event) =&gt; {
+      // Only the frame's own page may speak to the widget.
+      if (event.source !== win.parent) return;
+      const message = event.data;
+      if (!message || typeof message !== 'object') return;
+      const incoming = INCOMING[message.type];
+      if (!incoming) return;
+      latest[incoming.name] = incoming.pick(message);
+      if (handlers[incoming.name]) handlers[incoming.name](latest[incoming.name]);
+    });
+
+    return {
+      types: TYPES,
+      latest,
+      // Registers the functions to call as values arrive, then tells the frame the widget can hear.
+      // Pass any of: settings, size, language, theme. A value that already arrived is delivered at once.
+      start: (functions) =&gt; {
+        for (const name of Object.keys(functions || {})) {
+          handlers[name] = functions[name];
+          if (name in latest) functions[name](latest[name]);
+        }
+        win.parent.postMessage({ type: TYPES.ready }, '*');
+      },
+      // Sends the whole new settings object (at most 64 KB).
+      save: (settings) =&gt; {
+        win.parent.postMessage({ type: TYPES.save, settings }, '*');
+      },
+    };
+  };
+
+  root.createFnxWidget = create;
+  if (typeof root.addEventListener === 'function') root.fnxWidget = create(root);
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</code></pre><p>Then use it like this:</p><pre><code>fnxWidget.start({
+  settings: (settings) =&gt; render(settings),
+  size: ({ size, w, h }) =&gt; layout(w, h),
+  language: ({ code, direction }) =&gt; setLanguage(code, direction),
+  theme: ({ mode, variables }) =&gt; setTheme(mode),
+});
+
+fnxWidget.save({ ...currentSettings, unit: 'celsius' });</code></pre></section>
+<section id="rules"><h2><span class="h-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-rules"/></svg></span>The rules</h2><p>Each rule has a number, what it asks, and the fix when it fails. Rules marked &quot;check&quot; fail the widget; &quot;advice&quot; and &quot;information&quot; never fail it.</p><article class="rule kind-check" id="WR-01" data-rule="WR-01"><h3><span class="rule-id">WR-01<span class="vh">:</span></span> <span>The info file</span></h3>
+<div class="kind"><span class="badge">Check</span><span class="vh"> · </span><span>Checked by: <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frame"/></svg>the test page</span>, <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-checks"/></svg>the checks on your pull request</span></span></div>
+<p>The widget has a widget.json with its id, its name in English and Arabic, its author, its sizes, its outside addresses, its storage and its version.</p><p class="fix"><strong>The fix:</strong> Add widget.json to the widget's folder and fill in every field listed in the rulebook.</p><p class="said">Messages you may see:</p><ul class="messages"><li>widget.json is missing or cannot be read as JSON.</li><li>The field &quot;{path}&quot; is missing.</li><li>The field &quot;{path}&quot; has a value that is not allowed.</li><li>The field &quot;{path}&quot; is not one the info file has.</li></ul></article>
+<article class="rule kind-check" id="WR-02" data-rule="WR-02"><h3><span class="rule-id">WR-02<span class="vh">:</span></span> <span>One entry file</span></h3>
+<div class="kind"><span class="badge">Check</span><span class="vh"> · </span><span>Checked by: <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frame"/></svg>the test page</span>, <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-checks"/></svg>the checks on your pull request</span></span></div>
+<p>The entry file named in widget.json exists, and the build makes the widget into that one file. The first line of that file is `/*! fnx-widget &lt;json&gt; */`: the widget.json fields plus `&quot;words&quot;: {&quot;en&quot;: {...}, &quot;ar&quot;: {...}}`, all on one line. The store build writes it for you from widget.json and the words files; built-file.schema.json describes it.</p><p class="fix"><strong>The fix:</strong> Name the right file in the entry field of widget.json, and make the build write a single file.</p><p class="said">Messages you may see:</p><ul class="messages"><li>The entry file &quot;{entry}&quot; named in widget.json was not found.</li><li>The build wrote {count} files ({names}); the widget must be one file.</li><li>The first line of the built file is missing or is not `/*! fnx-widget &lt;json&gt; */` with valid JSON.</li><li>The first line of the built file does not match {file}.</li></ul></article>
+<article class="rule kind-check" id="WR-03" data-rule="WR-03"><h3><span class="rule-id">WR-03<span class="vh">:</span></span> <span>Words in English and Arabic</span></h3>
+<div class="kind"><span class="badge">Check</span><span class="vh"> · </span><span>Checked by: <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frame"/></svg>the test page</span>, <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-checks"/></svg>the checks on your pull request</span>, <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-reviewer"/></svg>the Stable reviewer</span></span></div>
+<p>words/en.json and words/ar.json exist, and every key in the English file is in the Arabic file. Arabic is written by meaning, in the term an Arabic institution would print on that screen, not word by word.</p><p class="fix"><strong>The fix:</strong> Add the missing keys to words/ar.json, with text that is not empty.</p><p class="said">Messages you may see:</p><ul class="messages"><li>The file &quot;{file}&quot; is missing or cannot be read as JSON.</li><li>The key &quot;{key}&quot; is in words/en.json but missing or empty in words/ar.json.</li><li>The key &quot;{key}&quot; is in words/ar.json but not in words/en.json. This does not fail.</li></ul></article>
+<article class="rule kind-check" id="WR-04" data-rule="WR-04"><h3><span class="rule-id">WR-04<span class="vh">:</span></span> <span>Icon, README and licence</span></h3>
+<div class="kind"><span class="badge">Check</span><span class="vh"> · </span><span>Checked by: <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-checks"/></svg>the checks on your pull request</span>, <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-reviewer"/></svg>the Stable reviewer</span></span></div>
+<p>The widget has an icon.svg, a README.md that says what it does and what it contacts and why, and a LICENSE that is the MIT text.</p><p class="fix"><strong>The fix:</strong> Add the missing file. The LICENSE must be the standard MIT text (the year and the holder may be yours).</p><p class="said">Messages you may see:</p><ul class="messages"><li>The file &quot;{file}&quot; is missing.</li><li>icon.svg is not an SVG picture.</li><li>icon.svg is {bytes} bytes; an icon may be at most {limit} bytes.</li><li>icon.svg contains &quot;{part}&quot;. An icon must be a plain picture: no script, no foreignObject, no event attributes and no address outside the file.</li><li>LICENSE is not the MIT text.</li></ul></article>
+<article class="rule kind-check" id="WR-05" data-rule="WR-05"><h3><span class="rule-id">WR-05<span class="vh">:</span></span> <span>Lock file</span></h3>
+<div class="kind"><span class="badge">Check</span><span class="vh"> · </span><span>Checked by: <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-checks"/></svg>the checks on your pull request</span></span></div>
+<p>A widget that installs npm packages commits package-lock.json, pnpm-lock.yaml or yarn.lock. A widget with no packages needs none.</p><p class="fix"><strong>The fix:</strong> Run the install once on your computer and commit the lock file it writes, beside package.json.</p><p class="said">Messages you may see:</p><ul class="messages"><li>package.json lists packages, but there is no package-lock.json, pnpm-lock.yaml or yarn.lock.</li><li>The widget folder has more than one of package-lock.json, pnpm-lock.yaml and yarn.lock.</li><li>package.json or the lock file cannot be read.</li><li>The lock file has a package without a recorded fingerprint (integrity).</li></ul></article>
+<article class="rule kind-check" id="WR-06" data-rule="WR-06"><h3><span class="rule-id">WR-06<span class="vh">:</span></span> <span>Size</span></h3>
+<div class="kind"><span class="badge">Check</span><span class="vh"> · </span><span>Checked by: <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frame"/></svg>the test page</span>, <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-checks"/></svg>the checks on your pull request</span></span></div>
+<p>Everything the widget downloads when it opens is at most 500,000 bytes compressed (gzip), not counting the shared React file. A widget that bundles its own React counts it fully.</p><p>Limit: <code>500,000</code> bytes</p><p class="fix"><strong>The fix:</strong> Make the widget smaller: drop unused code and images, or use the shared React file instead of bundling your own.</p><p class="said">Messages you may see:</p><ul class="messages"><li>The widget downloads {bytes} bytes compressed when it opens; the limit is {limit}.</li><li>The browser does not tell the size of {count} downloaded file(s), so they are not counted in the size: {addresses}</li><li>The widget made {count} more downloads than the {limit} the check measures, so its size cannot be confirmed. Load fewer files when it opens.</li><li>The file {address} is larger than 20 MB uncompressed, so the check cannot measure it. Load a smaller file.</li></ul></article>
+<article class="rule kind-check" id="WR-07" data-rule="WR-07"><h3><span class="rule-id">WR-07<span class="vh">:</span></span> <span>Outside addresses</span></h3>
+<div class="kind"><span class="badge">Check</span><span class="vh"> · </span><span>Checked by: <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frame"/></svg>the test page</span>, <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-checks"/></svg>the checks on your pull request</span>, <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-reviewer"/></svg>the Stable reviewer</span></span></div>
+<p>The widget contacts only the https addresses declared in widget.json, each with its reason (in English and Arabic) and when it is contacted. The frame blocks every other address. A link to a place on the same page (href=&quot;#section&quot;) works; a link to any other address counts as leaving the frame. WebRTC (RTCPeerConnection, RTCDataChannel) is blocked too, and any attempt to use it fails this rule. So is a frame inside the widget (iframe, frame, object, embed). The frame also blocks form submits, alert, confirm and prompt, downloads, pointer lock, browser storage and cookies; code that uses them fails the check. The load run opens the widget, watches it for 10 seconds and clicks each visible button and link once; contacts made later, by timers or after other actions, cannot all be seen, and the Stable review covers them.</p><p class="fix"><strong>The fix:</strong> Declare the address with a reason in both languages and a time in widget.json, or stop contacting it.</p><p class="said">Messages you may see:</p><ul class="messages"><li>The field &quot;{path}&quot; is missing.</li><li>The field &quot;{path}&quot; has a value that is not allowed.</li><li>The field &quot;{path}&quot; is not one the info file has.</li><li>Storage is &quot;own&quot;, but no outside address is declared for it.</li><li>The widget contacted {address}, which is not declared in widget.json.</li><li>The widget moved its own frame to another address. The browser rule cannot stop that, and it sends data out of the frame.</li><li>The widget declares no outside address, but its code contains: {found}. That can move the frame to another address and send out what the widget knows.</li><li>The widget's code contains: {found}. The homepage's frame allows scripts only, so this does nothing there. Instead: save from a button's click and from Enter in the field (a keydown listener), with no form submit; show a message or a two-button question inside the card instead of alert, confirm or prompt; keep settings with the &quot;fnx:save&quot; message instead of storage or cookies; to give the user a file, show its text in the card.</li><li>The widget declares no outside address, but its code contains a dns-prefetch or preconnect link, which opens a connection to an address the frame does not list.</li><li>The widget tried to use WebRTC (RTCPeerConnection or RTCDataChannel), which can send data to any address and is not allowed. The frame blocks it.</li><li>The widget tried to make a nested frame (iframe, frame, object or embed). A nested frame is not allowed: it could reach WebRTC, which sends data to any address. The frame blocks it.</li></ul></article>
+<article class="rule kind-check" id="WR-08" data-rule="WR-08"><h3><span class="rule-id">WR-08<span class="vh">:</span></span> <span>Loads without errors</span></h3>
+<div class="kind"><span class="badge">Check</span><span class="vh"> · </span><span>Checked by: <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frame"/></svg>the test page</span>, <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-checks"/></svg>the checks on your pull request</span></span></div>
+<p>The widget opens and runs its first screen without an error.</p><p class="fix"><strong>The fix:</strong> Open the widget in the test page, read the error it shows and fix it.</p><p class="said">Messages you may see:</p><ul class="messages"><li>The widget raised an error while opening: {error}</li></ul></article>
+<article class="rule kind-check" id="WR-09" data-rule="WR-09"><h3><span class="rule-id">WR-09<span class="vh">:</span></span> <span>Right to left</span></h3>
+<div class="kind"><span class="badge">Check</span><span class="vh"> · </span><span>Checked by: <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frame"/></svg>the test page</span>, <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-reviewer"/></svg>the Stable reviewer</span></span></div>
+<p>In Arabic the widget lays out from right to left.</p><p class="fix"><strong>The fix:</strong> Use the direction the frame sends with the language message, and use logical start and end instead of left and right.</p></article>
+<article class="rule kind-check" id="WR-10" data-rule="WR-10"><h3><span class="rule-id">WR-10<span class="vh">:</span></span> <span>Works offline</span></h3>
+<div class="kind"><span class="badge">Check</span><span class="vh"> · </span><span>Checked by: <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-reviewer"/></svg>the Stable reviewer</span></span></div>
+<p>After the first load the widget runs with no network. The test page has no offline switch; the Stable reviewer checks it.</p><p class="fix"><strong>The fix:</strong> Keep what the widget needs in its own file and in its saved settings, and show the last known data when the network is gone.</p></article>
+<article class="rule kind-check" id="WR-11" data-rule="WR-11"><h3><span class="rule-id">WR-11<span class="vh">:</span></span> <span>A new commit needs a new version</span></h3>
+<div class="kind"><span class="badge">Check</span><span class="vh"> · </span><span>Checked by: <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-checks"/></svg>the checks on your pull request</span></span></div>
+<p>When the pointer's commit changes, the version in widget.json changes too, and is higher than the highest version the store has for this id.</p><p class="fix"><strong>The fix:</strong> Raise the version in widget.json, commit, and put the new commit id in the pointer file.</p><p class="said">Messages you may see:</p><ul class="messages"><li>The version {version} is not higher than {highest}, the highest version the store has for this widget.</li></ul></article>
+<article class="rule kind-check" id="WR-12" data-rule="WR-12"><h3><span class="rule-id">WR-12<span class="vh">:</span></span> <span>No known-bad packages</span></h3>
+<div class="kind"><span class="badge">Check</span><span class="vh"> · </span><span>Checked by: <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-checks"/></svg>the checks on your pull request</span></span></div>
+<p>npm audit on the lock file finds no critical problem. High, moderate and low problems are listed and never fail.</p><p class="fix"><strong>The fix:</strong> Update or replace the package named in the message.</p><p class="said">Messages you may see:</p><ul class="messages"><li>The package &quot;{package}&quot; has a critical problem.</li></ul></article>
+<article class="rule kind-check" id="WR-13" data-rule="WR-13"><h3><span class="rule-id">WR-13<span class="vh">:</span></span> <span>Only the listed messages</span></h3>
+<div class="kind"><span class="badge">Check</span><span class="vh"> · </span><span>Checked by: <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frame"/></svg>the test page</span>, <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-reviewer"/></svg>the Stable reviewer</span></span></div>
+<p>The widget talks to the frame only with the messages in messages.json.</p><p class="fix"><strong>The fix:</strong> Use only the messages listed in the rulebook, or the helper file that wraps them.</p><p class="said">Messages you may see:</p><ul class="messages"><li>The widget sent a message of type &quot;{type}&quot;, which is not in the message list.</li></ul></article>
+<article class="rule kind-advice" id="WR-14" data-rule="WR-14"><h3><span class="rule-id">WR-14<span class="vh">:</span></span> <span>Colours, font and corners</span></h3>
+<div class="kind"><span class="badge">Advice</span><span class="vh"> · </span><span>Checked by: nobody: it is for you to know</span></div>
+<p>The frame hands the page's colours, font and corner radius to the widget as CSS variables. Using them is the author's choice; it is advice, not a rule that fails.</p><p class="fix"><strong>The fix:</strong> Use the variables in your styles if you want the widget to match light and dark.</p></article>
+<article class="rule kind-information" id="WR-15" data-rule="WR-15"><h3><span class="rule-id">WR-15<span class="vh">:</span></span> <span>The sealed frame</span></h3>
+<div class="kind"><span class="badge">Information</span><span class="vh"> · </span><span>Checked by: <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frame"/></svg>the test page</span></span></div>
+<p>The widget runs in a frame sealed with sandbox=&quot;allow-scripts&quot;. It has no storage of its own: no localStorage, no IndexedDB, no cookies. It keeps anything between visits only through the &quot;save my settings&quot; message (64 KB). It cannot reach another widget or the homepage. The homepage downloads and checks the widget's file and builds the frame's page, so a widget never loads its own code or other scripts: script addresses are blocked.</p><p class="fix"><strong>The fix:</strong> Keep data through the save message, put all code in the one built file, and do not load scripts from an address.</p></article>
+<article class="rule kind-information" id="WR-16" data-rule="WR-16"><h3><span class="rule-id">WR-16<span class="vh">:</span></span> <span>Outside calls from the sealed frame</span></h3>
+<div class="kind"><span class="badge">Information</span><span class="vh"> · </span><span>Checked by: <span class="place"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frame"/></svg>the test page</span></span></div>
+<p>Every request the widget makes to a declared address carries the header Origin: null. A service the widget uses must allow that, either with Access-Control-Allow-Origin: * or with the literal null. A service that allows only named sites fails inside the frame. The test page shows such a failure as a finding. The load run sees only the first 10 seconds and one click on each control, so a failure that happens later is not seen; the Stable review covers it.</p><p class="fix"><strong>The fix:</strong> Choose a service that allows any origin, or set its Access-Control-Allow-Origin header to * or null.</p><p class="said">Messages you may see:</p><ul class="messages"><li>The request to {address} failed inside the sealed frame, which sends &quot;Origin: null&quot;. The service must allow it with Access-Control-Allow-Origin: * or null.</li></ul></article></section>
+<section id="checks"><h2><span class="h-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-places"/></svg></span>Where each rule is checked</h2><p>The test page checks what it can from the built file alone. Everything that needs your repo or the store (lock file, licence, version, known-bad packages) is checked when you open the pull request. A person reads the rest before a widget becomes Stable.</p><div class="scroll"><table class="matrix"><thead><tr><th scope="col" rowspan="2" class="rule-col">Rule</th><th scope="colgroup" colspan="3">Checked by</th></tr><tr><th scope="col"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-frame"/></svg>the test page</th><th scope="col"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-checks"/></svg>the checks on your pull request</th><th scope="col"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-reviewer"/></svg>the Stable reviewer</th></tr></thead><tbody><tr><th scope="row"><a class="rid" href="#WR-01">WR-01</a> The info file</th><td><span class="dot"></span><span class="vh">Yes</span></td><td><span class="dot"></span><span class="vh">Yes</span></td><td></td></tr><tr><th scope="row"><a class="rid" href="#WR-02">WR-02</a> One entry file</th><td><span class="dot"></span><span class="vh">Yes</span></td><td><span class="dot"></span><span class="vh">Yes</span></td><td></td></tr><tr><th scope="row"><a class="rid" href="#WR-03">WR-03</a> Words in English and Arabic</th><td><span class="dot"></span><span class="vh">Yes</span></td><td><span class="dot"></span><span class="vh">Yes</span></td><td><span class="dot"></span><span class="vh">Yes</span></td></tr><tr><th scope="row"><a class="rid" href="#WR-04">WR-04</a> Icon, README and licence</th><td></td><td><span class="dot"></span><span class="vh">Yes</span></td><td><span class="dot"></span><span class="vh">Yes</span></td></tr><tr><th scope="row"><a class="rid" href="#WR-05">WR-05</a> Lock file</th><td></td><td><span class="dot"></span><span class="vh">Yes</span></td><td></td></tr><tr><th scope="row"><a class="rid" href="#WR-06">WR-06</a> Size</th><td><span class="dot"></span><span class="vh">Yes</span></td><td><span class="dot"></span><span class="vh">Yes</span></td><td></td></tr><tr><th scope="row"><a class="rid" href="#WR-07">WR-07</a> Outside addresses</th><td><span class="dot"></span><span class="vh">Yes</span></td><td><span class="dot"></span><span class="vh">Yes</span></td><td><span class="dot"></span><span class="vh">Yes</span></td></tr><tr><th scope="row"><a class="rid" href="#WR-08">WR-08</a> Loads without errors</th><td><span class="dot"></span><span class="vh">Yes</span></td><td><span class="dot"></span><span class="vh">Yes</span></td><td></td></tr><tr><th scope="row"><a class="rid" href="#WR-09">WR-09</a> Right to left</th><td><span class="dot"></span><span class="vh">Yes</span></td><td></td><td><span class="dot"></span><span class="vh">Yes</span></td></tr><tr><th scope="row"><a class="rid" href="#WR-10">WR-10</a> Works offline</th><td></td><td></td><td><span class="dot"></span><span class="vh">Yes</span></td></tr><tr><th scope="row"><a class="rid" href="#WR-11">WR-11</a> A new commit needs a new version</th><td></td><td><span class="dot"></span><span class="vh">Yes</span></td><td></td></tr><tr><th scope="row"><a class="rid" href="#WR-12">WR-12</a> No known-bad packages</th><td></td><td><span class="dot"></span><span class="vh">Yes</span></td><td></td></tr><tr><th scope="row"><a class="rid" href="#WR-13">WR-13</a> Only the listed messages</th><td><span class="dot"></span><span class="vh">Yes</span></td><td></td><td><span class="dot"></span><span class="vh">Yes</span></td></tr><tr><th scope="row"><a class="rid" href="#WR-14">WR-14</a> Colours, font and corners</th><td colspan="3" class="nobody">nobody: it is for you to know</td></tr><tr><th scope="row"><a class="rid" href="#WR-15">WR-15</a> The sealed frame</th><td><span class="dot"></span><span class="vh">Yes</span></td><td></td><td></td></tr><tr><th scope="row"><a class="rid" href="#WR-16">WR-16</a> Outside calls from the sealed frame</th><td><span class="dot"></span><span class="vh">Yes</span></td><td></td><td></td></tr></tbody></table></div></section>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,265 @@
+{
+  "messagesVersion": 1,
+  "envelope": {
+    "en": "Every message is an object with a type field holding the message's type, plus the fields listed for it.",
+    "ar": "كل رسالة كائن فيه حقل type يحمل نوع الرسالة، إضافةً إلى الحقول المذكورة لها."
+  },
+  "messages": [
+    {
+      "name": "ready",
+      "type": "fnx:ready",
+      "direction": "widget-to-frame",
+      "description": {
+        "en": "The widget can now hear messages. The frame sends settings, size, language and theme only after this.",
+        "ar": "صارت البطاقة قادرة على استقبال الرسائل. لا يرسل الإطار الإعدادات والحجم واللغة والمظهر إلا بعد هذه الرسالة."
+      },
+      "fields": []
+    },
+    {
+      "name": "settings",
+      "type": "fnx:settings",
+      "direction": "frame-to-widget",
+      "description": {
+        "en": "The widget's own saved settings, as last stored.",
+        "ar": "إعدادات البطاقة المحفوظة، كما خُزّنت آخر مرة."
+      },
+      "fields": [
+        {
+          "name": "settings",
+          "type": "object",
+          "description": {
+            "en": "The settings object as stored. Empty when nothing was saved yet.",
+            "ar": "كائن الإعدادات كما هو مخزّن، وهو فارغ إن لم يُحفظ شيء بعد."
+          }
+        }
+      ]
+    },
+    {
+      "name": "size",
+      "type": "fnx:size",
+      "direction": "frame-to-widget",
+      "description": {
+        "en": "The box the widget is drawn in, sent first and again when the visitor resizes it.",
+        "ar": "المربع الذي تُرسم فيه البطاقة، يُرسل أولًا ثم يُرسل من جديد عندما يغيّر الزائر حجمها."
+      },
+      "fields": [
+        {
+          "name": "size",
+          "type": "string",
+          "description": {
+            "en": "The size key, width and height in grid cells, as \"WxH\" (for example \"2x1\").",
+            "ar": "مفتاح الحجم: العرض والارتفاع بعدد خلايا الشبكة على الشكل \"WxH\" (مثل \"2x1\")."
+          }
+        },
+        {
+          "name": "w",
+          "type": "integer",
+          "description": {
+            "en": "Width in grid cells.",
+            "ar": "العرض بعدد خلايا الشبكة."
+          }
+        },
+        {
+          "name": "h",
+          "type": "integer",
+          "description": {
+            "en": "Height in grid cells.",
+            "ar": "الارتفاع بعدد خلايا الشبكة."
+          }
+        }
+      ]
+    },
+    {
+      "name": "language",
+      "type": "fnx:language",
+      "direction": "frame-to-widget",
+      "description": {
+        "en": "The page's language, sent first and again when the visitor changes it.",
+        "ar": "لغة الصفحة، تُرسل أولًا ثم من جديد عندما يغيّرها الزائر."
+      },
+      "fields": [
+        {
+          "name": "code",
+          "type": "string",
+          "enum": ["en", "ar"],
+          "description": {
+            "en": "The language code: en or ar.",
+            "ar": "رمز اللغة: en أو ar."
+          }
+        },
+        {
+          "name": "direction",
+          "type": "string",
+          "enum": ["ltr", "rtl"],
+          "description": {
+            "en": "The reading direction: ltr, or rtl for Arabic.",
+            "ar": "اتجاه القراءة: ltr، أو rtl للعربية."
+          }
+        }
+      ]
+    },
+    {
+      "name": "theme",
+      "type": "fnx:theme",
+      "direction": "frame-to-widget",
+      "description": {
+        "en": "The page's look, sent first and again when it changes.",
+        "ar": "مظهر الصفحة، يُرسل أولًا ثم من جديد عندما يتغير."
+      },
+      "fields": [
+        {
+          "name": "mode",
+          "type": "string",
+          "enum": ["light", "dark"],
+          "description": {
+            "en": "light or dark.",
+            "ar": "فاتح (light) أو داكن (dark)."
+          }
+        },
+        {
+          "name": "variables",
+          "type": "object",
+          "description": {
+            "en": "The values of the CSS variables listed in cssVariables, by variable name. The frame also sets them on the widget's root element.",
+            "ar": "قيم متغيرات CSS المذكورة في cssVariables، بحسب اسم المتغير. ويضبطها الإطار أيضًا على العنصر الجذر للبطاقة."
+          }
+        }
+      ]
+    },
+    {
+      "name": "save",
+      "type": "fnx:save",
+      "direction": "widget-to-frame",
+      "description": {
+        "en": "Save my settings. The only thing a widget can ask the frame to do.",
+        "ar": "احفظ إعداداتي. هذا هو الشيء الوحيد الذي تطلبه البطاقة من الإطار."
+      },
+      "fields": [
+        {
+          "name": "settings",
+          "type": "object",
+          "description": {
+            "en": "The whole new settings object, not only what changed. At most 64 KB.",
+            "ar": "كائن الإعدادات الجديد كاملًا وليس ما تغيّر فيه فقط، وبحد أقصى 64 كيلوبايت."
+          }
+        }
+      ]
+    }
+  ],
+  "cssVariables": [
+    {
+      "name": "--fnx-color-background",
+      "description": {
+        "en": "The page's background colour.",
+        "ar": "لون خلفية الصفحة."
+      }
+    },
+    {
+      "name": "--fnx-color-text",
+      "description": {
+        "en": "The main text colour.",
+        "ar": "لون النص الأساسي."
+      }
+    },
+    {
+      "name": "--fnx-color-muted",
+      "description": {
+        "en": "The colour of secondary text.",
+        "ar": "لون النص الثانوي."
+      }
+    },
+    {
+      "name": "--fnx-color-accent",
+      "description": {
+        "en": "The accent colour, for buttons and highlights.",
+        "ar": "اللون المميِّز، للأزرار والعناصر البارزة."
+      }
+    },
+    {
+      "name": "--fnx-color-border",
+      "description": {
+        "en": "The colour of lines and borders.",
+        "ar": "لون الخطوط والحدود."
+      }
+    },
+    {
+      "name": "--fnx-font-family",
+      "description": {
+        "en": "The page's font family.",
+        "ar": "عائلة خط الصفحة."
+      }
+    },
+    {
+      "name": "--fnx-radius",
+      "description": {
+        "en": "The page's corner radius.",
+        "ar": "انحناء زوايا الصفحة."
+      }
+    }
+  ],
+  "testPageReports": [
+    {
+      "name": "report",
+      "type": "fnx:report",
+      "direction": "frame-to-test-page",
+      "description": {
+        "en": "Sent only to the test page, never by a widget and never on the homepage: what the widget has contacted, downloaded and failed at so far.",
+        "ar": "تُرسل إلى صفحة الاختبار فقط، لا من البطاقة ولا في الصفحة الرئيسية: ما اتصلت به البطاقة وما نزّلته وما فشلت فيه حتى الآن."
+      },
+      "fields": [
+        {
+          "name": "contacted",
+          "type": "array of strings",
+          "description": {
+            "en": "Every web address the widget asked for, including those the frame blocked.",
+            "ar": "كل عنوان ويب طلبته البطاقة، بما فيها ما حجبه الإطار."
+          }
+        },
+        {
+          "name": "loadErrors",
+          "type": "array of strings",
+          "description": {
+            "en": "The errors the widget raised and the requests that failed.",
+            "ar": "الأخطاء التي أثارتها البطاقة والطلبات التي فشلت."
+          }
+        },
+        {
+          "name": "downloads",
+          "type": "array of objects",
+          "description": {
+            "en": "Each answer the widget received: its address and its bytes.",
+            "ar": "كل جواب تلقّته البطاقة: عنوانه وبايتاته."
+          }
+        },
+        {
+          "name": "webrtcUsed",
+          "type": "boolean",
+          "description": {
+            "en": "True when the widget touched a WebRTC constructor (RTCPeerConnection or RTCDataChannel), which the frame blocks.",
+            "ar": "صحيح إذا لمست البطاقة مُنشئ WebRTC (RTCPeerConnection أو RTCDataChannel) وهو ما يحجبه الإطار."
+          }
+        }
+      ]
+    }
+  ],
+  "sampleValues": {
+    "light": {
+      "--fnx-color-background": "#ffffff",
+      "--fnx-color-text": "#1a1a1a",
+      "--fnx-color-muted": "#5f6368",
+      "--fnx-color-accent": "#1a73e8",
+      "--fnx-color-border": "#dadce0",
+      "--fnx-font-family": "system-ui, sans-serif",
+      "--fnx-radius": "8px"
+    },
+    "dark": {
+      "--fnx-color-background": "#17181a",
+      "--fnx-color-text": "#ececec",
+      "--fnx-color-muted": "#9aa0a6",
+      "--fnx-color-accent": "#8ab4f8",
+      "--fnx-color-border": "#3c4043",
+      "--fnx-font-family": "system-ui, sans-serif",
+      "--fnx-radius": "8px"
+    }
+  }
+}

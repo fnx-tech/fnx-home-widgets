@@ -1,0 +1,291 @@
+name: Pull request checks
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      build: ${{ steps.read.outputs.build }}
+      repo: ${{ steps.read.outputs.repo }}
+      commit: ${{ steps.read.outputs.commit }}
+      folder: ${{ steps.read.outputs.folder }}
+      id: ${{ steps.read.outputs.id }}
+      commit-changed: ${{ steps.read.outputs.commit-changed }}
+      highest-version: ${{ steps.read.outputs.highest-version }}
+      read-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - id: read
+        name: Read the pointer file through the API and check it
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/pr-read.mjs --repo "$REPO" --pr "$PR_NUMBER" --out "$RUNNER_TEMP/read.json"
+      - id: upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pr-read
+          path: ${{ runner.temp }}/read.json
+          retention-days: 1
+
+  # The only job that runs the author's code. It has no token and no secret and only uploads what it built; nothing it writes is trusted.
+  # Its process may outlive the job and use the run's artifact token, so no later job finds an artifact by name: each downloads by the id a trusted job passed on.
+  # The id below comes from this job and is data like the artifact: the verifier recomputes everything it vouches for.
+  build-check:
+    needs: read
+    if: needs.read.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: {}
+    outputs:
+      built-id: ${{ steps.upload.outputs.artifact-id }}
+    env:
+      WIDGET_REPO: ${{ needs.read.outputs.repo }}
+      WIDGET_COMMIT: ${{ needs.read.outputs.commit }}
+      WIDGET_FOLDER: ${{ needs.read.outputs.folder }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Make yarn and pnpm available through corepack
+        run: |
+          mkdir -p "$RUNNER_TEMP/corepack-bin"
+          corepack enable --install-directory "$RUNNER_TEMP/corepack-bin"
+          echo "$RUNNER_TEMP/corepack-bin" >> "$GITHUB_PATH"
+      - name: Build the pinned commit
+        continue-on-error: true
+        run: >
+          node scripts/build-pinned.mjs
+          --repo "$WIDGET_REPO"
+          --commit "$WIDGET_COMMIT"
+          --folder "$WIDGET_FOLDER"
+          --work "$RUNNER_TEMP/work"
+          --out "$RUNNER_TEMP/out"
+      - id: upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: pr-built
+          path: ${{ runner.temp }}/out
+          if-no-files-found: ignore
+          retention-days: 1
+
+  # Runs every check on the built artifact, which it treats as data. It checks out the base commit, so no author code is here, and it holds no write permission.
+  # package.json and the lock files for the audit are fetched again from the pinned commit by check-built.mjs; the ones in the artifact are dropped.
+  verify-built:
+    needs: [read, build-check]
+    if: ${{ !cancelled() && needs.read.outputs.build == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      checked-id: ${{ steps.upload.outputs.artifact-id }}
+    env:
+      WIDGET_REPO: ${{ needs.read.outputs.repo }}
+      WIDGET_COMMIT: ${{ needs.read.outputs.commit }}
+      WIDGET_FOLDER: ${{ needs.read.outputs.folder }}
+      WIDGET_ID: ${{ needs.read.outputs.id }}
+      COMMIT_CHANGED: ${{ needs.read.outputs.commit-changed }}
+      HIGHEST_VERSION: ${{ needs.read.outputs.highest-version }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Make yarn and pnpm available through corepack
+        run: |
+          mkdir -p "$RUNNER_TEMP/corepack-bin"
+          corepack enable --install-directory "$RUNNER_TEMP/corepack-bin"
+          echo "$RUNNER_TEMP/corepack-bin" >> "$GITHUB_PATH"
+      - name: Install the headless browser for the load run (this job only)
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.66.1
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: needs.build-check.outputs.built-id != ''
+        continue-on-error: true
+        with:
+          artifact-ids: ${{ needs.build-check.outputs.built-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/in
+      - name: Run the checks, the load run and the audit on the built artifact
+        continue-on-error: true
+        run: >
+          node scripts/check-built.mjs
+          --from "$RUNNER_TEMP/in"
+          --out "$RUNNER_TEMP/checked"
+          --id "$WIDGET_ID"
+          --repo "$WIDGET_REPO"
+          --commit "$WIDGET_COMMIT"
+          --folder "$WIDGET_FOLDER"
+          --commit-changed "$COMMIT_CHANGED"
+          --highest-version "$HIGHEST_VERSION"
+      - id: upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: pr-checked
+          path: ${{ runner.temp }}/checked
+          if-no-files-found: ignore
+          retention-days: 1
+
+  label-judge:
+    needs: [read, verify-built]
+    if: ${{ !cancelled() && needs.read.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    outputs:
+      ok: ${{ steps.judge.outputs.ok }}
+      only-own-pointer: ${{ steps.judge.outputs.only-own-pointer }}
+      draft: ${{ steps.judge.outputs.draft }}
+      head-sha: ${{ steps.judge.outputs.head-sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ needs.read.outputs.read-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/read
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: needs.verify-built.outputs.checked-id != ''
+        continue-on-error: true
+        with:
+          artifact-ids: ${{ needs.verify-built.outputs.checked-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/built
+      - id: judge
+        name: Judge the artifact and write the one comment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: >
+          node scripts/judge.mjs
+          --read "$RUNNER_TEMP/read/read.json"
+          --built "$RUNNER_TEMP/built"
+          --repo "$REPO"
+          --pr "$PR_NUMBER"
+
+  merge:
+    needs: [read, verify-built, label-judge]
+    if: ${{ !cancelled() && needs.label-judge.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Merge a passing one-pointer pull request, or say why it waits for a person
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          OK: ${{ needs.read.outputs.read-id != '' && needs.verify-built.outputs.checked-id != '' && needs.label-judge.outputs.ok || 'false' }}
+          ONLY_OWN_POINTER: ${{ needs.label-judge.outputs.only-own-pointer }}
+          DRAFT: ${{ needs.label-judge.outputs.draft }}
+          HEAD_SHA: ${{ needs.label-judge.outputs.head-sha }}
+        run: node scripts/automerge.mjs --repo "$REPO" --pr "$PR_NUMBER"
+
+  # Copies the verified build into preview/<number>/ on gh-pages. Nothing here runs the build.
+  preview:
+    needs: [read, verify-built, label-judge]
+    if: ${{ !cancelled() && needs.read.outputs.read-id != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          path: main
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: main/.nvmrc
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ needs.read.outputs.read-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/read
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: needs.verify-built.outputs.checked-id != ''
+        continue-on-error: true
+        with:
+          artifact-ids: ${{ needs.verify-built.outputs.checked-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/built
+      - name: Open the gh-pages branch folder
+        working-directory: main
+        run: |
+          if git fetch origin gh-pages; then
+            git worktree add "$RUNNER_TEMP/pages" -B gh-pages FETCH_HEAD
+          else
+            git worktree add --detach "$RUNNER_TEMP/pages"
+            git -C "$RUNNER_TEMP/pages" checkout --orphan gh-pages
+            git -C "$RUNNER_TEMP/pages" rm -rf --quiet . || true
+          fi
+      - id: copy
+        name: Copy the built file and the icon into preview/<number>/ (nothing is run)
+        env:
+          EVENT_NUMBER: ${{ github.event.pull_request.number }}
+        run: >
+          node main/scripts/preview.mjs publish
+          --read "$RUNNER_TEMP/read/read.json"
+          --built "$RUNNER_TEMP/built"
+          --pages "$RUNNER_TEMP/pages"
+          --event-number "$EVENT_NUMBER"
+      - name: Push one commit to gh-pages
+        if: steps.copy.outputs.published == 'true'
+        env:
+          NUMBER: ${{ steps.copy.outputs.number }}
+        run: bash main/scripts/push-site.sh "Preview for pull request $NUMBER"
+      - name: Put the preview link in the one comment
+        if: steps.copy.outputs.published == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ steps.copy.outputs.number }}
+        run: node main/scripts/preview.mjs comment --repo "$REPO" --number "$NUMBER"

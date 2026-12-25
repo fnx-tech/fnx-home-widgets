@@ -1,0 +1,258 @@
+{
+  "rulesVersion": 1,
+  "limits": {
+    "sizeBytes": 500000,
+    "rawFileBytes": 5242880,
+    "sizeUnit": "gzip-compressed bytes"
+  },
+  "sharedReact": {
+    "name": "react-19.3.js",
+    "address": "https://fnx.tools/widgets/react-19.3.js",
+    "sha256": "a309e5ac2e1066bb00005c05879d4ae2a43ddabc1e11aa30ca9294ca79fa0c8a",
+    "globals": ["React", "ReactDOM"]
+  },
+  "places": ["test-page", "store", "reviewer"],
+  "rules": [
+    {
+      "id": "WR-01",
+      "kind": "check",
+      "checkedAt": ["test-page", "store"],
+      "en": {
+        "title": "The info file",
+        "text": "The widget has a widget.json with its id, its name in English and Arabic, its author, its sizes, its outside addresses, its storage and its version.",
+        "fix": "Add widget.json to the widget's folder and fill in every field listed in the rulebook."
+      },
+      "ar": {
+        "title": "ملف المعلومات",
+        "text": "للبطاقة ملف widget.json فيه معرّفها واسمها بالعربية والإنجليزية واسم صاحبها وأحجامها وعناوينها الخارجية وطريقة حفظ بياناتها ورقم إصدارها.",
+        "fix": "أضف ملف widget.json إلى مجلد البطاقة واملأ كل الحقول المذكورة في دليل القواعد."
+      }
+    },
+    {
+      "id": "WR-02",
+      "kind": "check",
+      "checkedAt": ["test-page", "store"],
+      "en": {
+        "title": "One entry file",
+        "text": "The entry file named in widget.json exists, and the build makes the widget into that one file. The first line of that file is `/*! fnx-widget <json> */`: the widget.json fields plus `\"words\": {\"en\": {...}, \"ar\": {...}}`, all on one line. The store build writes it for you from widget.json and the words files; built-file.schema.json describes it.",
+        "fix": "Name the right file in the entry field of widget.json, and make the build write a single file."
+      },
+      "ar": {
+        "title": "ملف تشغيل واحد",
+        "text": "ملف التشغيل المذكور في widget.json موجود، والبناء يجمع البطاقة كلها في هذا الملف الواحد. سطر هذا الملف الأول هو `/*! fnx-widget <json> */`: حقول widget.json مع `\"words\": {\"en\": {...}, \"ar\": {...}}` كلها في سطر واحد. يكتبه بناء المتجر لك من widget.json وملفي النصوص، ويصفه الملف built-file.schema.json.",
+        "fix": "اكتب اسم الملف الصحيح في حقل entry داخل widget.json، واجعل البناء ينتج ملفًا واحدًا فقط."
+      }
+    },
+    {
+      "id": "WR-03",
+      "kind": "check",
+      "checkedAt": ["test-page", "store", "reviewer"],
+      "en": {
+        "title": "Words in English and Arabic",
+        "text": "words/en.json and words/ar.json exist, and every key in the English file is in the Arabic file. Arabic is written by meaning, in the term an Arabic institution would print on that screen, not word by word.",
+        "fix": "Add the missing keys to words/ar.json, with text that is not empty."
+      },
+      "ar": {
+        "title": "النصوص بالعربية والإنجليزية",
+        "text": "الملفان words/en.json وwords/ar.json موجودان، وكل مفتاح في الملف الإنجليزي موجود في الملف العربي. تُكتب العربية بحسب المعنى وبالمصطلح الذي تطبعه مؤسسة عربية على الشاشة نفسها، لا كلمةً بكلمة.",
+        "fix": "أضف المفاتيح الناقصة إلى words/ar.json بنص غير فارغ."
+      }
+    },
+    {
+      "id": "WR-04",
+      "kind": "check",
+      "checkedAt": ["store", "reviewer"],
+      "en": {
+        "title": "Icon, README and licence",
+        "text": "The widget has an icon.svg, a README.md that says what it does and what it contacts and why, and a LICENSE that is the MIT text.",
+        "fix": "Add the missing file. The LICENSE must be the standard MIT text (the year and the holder may be yours)."
+      },
+      "ar": {
+        "title": "الأيقونة وملف الشرح والترخيص",
+        "text": "للبطاقة أيقونة icon.svg، وملف README.md يشرح ما تفعله وما تتصل به ولماذا، وملف LICENSE فيه نص ترخيص MIT.",
+        "fix": "أضف الملف الناقص. يجب أن يكون LICENSE هو نص MIT المعتاد (يمكن أن تكون السنة واسم صاحب الحقوق خاصّين بك)."
+      }
+    },
+    {
+      "id": "WR-05",
+      "kind": "check",
+      "checkedAt": ["store"],
+      "en": {
+        "title": "Lock file",
+        "text": "A widget that installs npm packages commits package-lock.json, pnpm-lock.yaml or yarn.lock. A widget with no packages needs none.",
+        "fix": "Run the install once on your computer and commit the lock file it writes, beside package.json."
+      },
+      "ar": {
+        "title": "ملف القفل",
+        "text": "البطاقة التي تثبّت حزم npm ترفع معها ملف package-lock.json أو pnpm-lock.yaml أو yarn.lock. والبطاقة التي لا تستخدم حزمًا لا تحتاج إليه.",
+        "fix": "شغّل التثبيت مرة على جهازك وارفع ملف القفل الذي ينتج، بجانب package.json."
+      }
+    },
+    {
+      "id": "WR-06",
+      "kind": "check",
+      "checkedAt": ["test-page", "store"],
+      "limit": { "bytes": 500000, "unit": "gzip-compressed bytes" },
+      "en": {
+        "title": "Size",
+        "text": "Everything the widget downloads when it opens is at most 500,000 bytes compressed (gzip), not counting the shared React file. A widget that bundles its own React counts it fully.",
+        "fix": "Make the widget smaller: drop unused code and images, or use the shared React file instead of bundling your own."
+      },
+      "ar": {
+        "title": "الحجم",
+        "text": "مجموع ما تنزّله البطاقة عند فتحها لا يزيد على 500,000 بايت بعد الضغط (gzip)، ولا يُحسب ملف React المشترك. أما البطاقة التي تضمّ نسختها الخاصة من React فتُحسب كلها.",
+        "fix": "صغّر البطاقة: احذف الشيفرة والصور غير المستعملة، أو استعمل ملف React المشترك بدل تضمين نسختك."
+      }
+    },
+    {
+      "id": "WR-07",
+      "kind": "check",
+      "checkedAt": ["test-page", "store", "reviewer"],
+      "en": {
+        "title": "Outside addresses",
+        "text": "The widget contacts only the https addresses declared in widget.json, each with its reason (in English and Arabic) and when it is contacted. The frame blocks every other address. A link to a place on the same page (href=\"#section\") works; a link to any other address counts as leaving the frame. WebRTC (RTCPeerConnection, RTCDataChannel) is blocked too, and any attempt to use it fails this rule. So is a frame inside the widget (iframe, frame, object, embed). The frame also blocks form submits, alert, confirm and prompt, downloads, pointer lock, browser storage and cookies; code that uses them fails the check. The load run opens the widget, watches it for 10 seconds and clicks each visible button and link once; contacts made later, by timers or after other actions, cannot all be seen, and the Stable review covers them.",
+        "fix": "Declare the address with a reason in both languages and a time in widget.json, or stop contacting it."
+      },
+      "ar": {
+        "title": "العناوين الخارجية",
+        "text": "لا تتصل البطاقة إلا بعناوين https المعلنة في widget.json، ولكل عنوان سببه بالإنجليزية والعربية ووقت الاتصال به. ويحجب الإطار أي عنوان آخر. والرابط إلى موضع في الصفحة نفسها (href=\"#section\") يعمل، أما الرابط إلى أي عنوان آخر فيُعدّ خروجًا من الإطار. ويُحجب WebRTC أيضًا (RTCPeerConnection وRTCDataChannel)، وأي محاولة لاستعماله تُخفق هذه القاعدة. وكذلك أي إطار داخل البطاقة (iframe أو frame أو object أو embed). ويحجب الإطار كذلك إرسال النماذج ونوافذ alert وconfirm وprompt والتنزيلات وقفل المؤشر وتخزين المتصفح وملفات تعريف الارتباط، والشيفرة التي تستعملها لا تجتاز الفحص. ويفتح فحص التحميل البطاقة ويراقبها 10 ثوانٍ وينقر كل زر ورابط ظاهر مرة واحدة؛ أما الاتصالات اللاحقة بفعل المؤقتات أو بعد إجراءات أخرى فلا يمكن رؤيتها كلها، وتغطيها مراجعة الإصدار المستقر.",
+        "fix": "أعلن العنوان في widget.json مع سببه باللغتين ووقت الاتصال به، أو أوقف الاتصال به."
+      }
+    },
+    {
+      "id": "WR-08",
+      "kind": "check",
+      "checkedAt": ["test-page", "store"],
+      "en": {
+        "title": "Loads without errors",
+        "text": "The widget opens and runs its first screen without an error.",
+        "fix": "Open the widget in the test page, read the error it shows and fix it."
+      },
+      "ar": {
+        "title": "تعمل دون أخطاء",
+        "text": "تفتح البطاقة وتعرض شاشتها الأولى دون أي خطأ.",
+        "fix": "افتح البطاقة في صفحة الاختبار، واقرأ الخطأ الذي يظهر وأصلحه."
+      }
+    },
+    {
+      "id": "WR-09",
+      "kind": "check",
+      "checkedAt": ["test-page", "reviewer"],
+      "en": {
+        "title": "Right to left",
+        "text": "In Arabic the widget lays out from right to left.",
+        "fix": "Use the direction the frame sends with the language message, and use logical start and end instead of left and right."
+      },
+      "ar": {
+        "title": "الاتجاه من اليمين إلى اليسار",
+        "text": "تُرتَّب البطاقة من اليمين إلى اليسار عند اختيار العربية.",
+        "fix": "اعتمد الاتجاه الذي يرسله الإطار مع رسالة اللغة، واستعمل البداية والنهاية المنطقيتين بدل اليمين واليسار."
+      }
+    },
+    {
+      "id": "WR-10",
+      "kind": "check",
+      "checkedAt": ["reviewer"],
+      "en": {
+        "title": "Works offline",
+        "text": "After the first load the widget runs with no network. The test page has no offline switch; the Stable reviewer checks it.",
+        "fix": "Keep what the widget needs in its own file and in its saved settings, and show the last known data when the network is gone."
+      },
+      "ar": {
+        "title": "تعمل دون اتصال",
+        "text": "بعد التحميل الأول تعمل البطاقة دون شبكة. ليس في صفحة الاختبار مفتاح لقطع الاتصال، ويتحقق منه مراجع الإصدار المستقر.",
+        "fix": "احتفظ بما تحتاجه البطاقة داخل ملفها وإعداداتها المحفوظة، واعرض آخر بيانات معروفة عند انقطاع الشبكة."
+      }
+    },
+    {
+      "id": "WR-11",
+      "kind": "check",
+      "checkedAt": ["store"],
+      "en": {
+        "title": "A new commit needs a new version",
+        "text": "When the pointer's commit changes, the version in widget.json changes too, and is higher than the highest version the store has for this id.",
+        "fix": "Raise the version in widget.json, commit, and put the new commit id in the pointer file."
+      },
+      "ar": {
+        "title": "الإيداع الجديد يحتاج إصدارًا جديدًا",
+        "text": "عندما يتغير رقم الإيداع (commit) في ملف المؤشر يتغير الإصدار في widget.json أيضًا، ويكون أعلى من أعلى إصدار في المتجر لهذا المعرّف.",
+        "fix": "ارفع رقم الإصدار في widget.json، ثم احفظ الإيداع وضع رقمه الجديد في ملف المؤشر."
+      }
+    },
+    {
+      "id": "WR-12",
+      "kind": "check",
+      "checkedAt": ["store"],
+      "en": {
+        "title": "No known-bad packages",
+        "text": "npm audit on the lock file finds no critical problem. High, moderate and low problems are listed and never fail.",
+        "fix": "Update or replace the package named in the message."
+      },
+      "ar": {
+        "title": "لا حزم معروفة بثغرات خطِرة",
+        "text": "فحص npm audit لملف القفل لا يجد مشكلة حرجة. أما المشكلات العالية والمتوسطة والمنخفضة فتُذكر للعلم ولا تُفشل الفحص.",
+        "fix": "حدّث الحزمة المذكورة في الرسالة أو استبدل بها غيرها."
+      }
+    },
+    {
+      "id": "WR-13",
+      "kind": "check",
+      "checkedAt": ["test-page", "reviewer"],
+      "en": {
+        "title": "Only the listed messages",
+        "text": "The widget talks to the frame only with the messages in messages.json.",
+        "fix": "Use only the messages listed in the rulebook, or the helper file that wraps them."
+      },
+      "ar": {
+        "title": "الرسائل المعتمدة فقط",
+        "text": "لا تتخاطب البطاقة مع الإطار إلا بالرسائل المذكورة في messages.json.",
+        "fix": "استعمل الرسائل المذكورة في دليل القواعد وحدها، أو ملف المساعد الذي يغلّفها."
+      }
+    },
+    {
+      "id": "WR-14",
+      "kind": "advice",
+      "checkedAt": [],
+      "en": {
+        "title": "Colours, font and corners",
+        "text": "The frame hands the page's colours, font and corner radius to the widget as CSS variables. Using them is the author's choice; it is advice, not a rule that fails.",
+        "fix": "Use the variables in your styles if you want the widget to match light and dark."
+      },
+      "ar": {
+        "title": "الألوان والخط والزوايا",
+        "text": "يمرّر الإطار إلى البطاقة ألوان الصفحة وخطها وانحناء زواياها على شكل متغيرات CSS. استعمالها اختيار لصاحب البطاقة، وهي نصيحة وليست قاعدة تُفشل الفحص.",
+        "fix": "استعمل هذه المتغيرات في أنماطك إذا أردت أن تتوافق البطاقة مع الوضعين الفاتح والداكن."
+      }
+    },
+    {
+      "id": "WR-15",
+      "kind": "information",
+      "checkedAt": ["test-page"],
+      "en": {
+        "title": "The sealed frame",
+        "text": "The widget runs in a frame sealed with sandbox=\"allow-scripts\". It has no storage of its own: no localStorage, no IndexedDB, no cookies. It keeps anything between visits only through the \"save my settings\" message (64 KB). It cannot reach another widget or the homepage. The homepage downloads and checks the widget's file and builds the frame's page, so a widget never loads its own code or other scripts: script addresses are blocked.",
+        "fix": "Keep data through the save message, put all code in the one built file, and do not load scripts from an address."
+      },
+      "ar": {
+        "title": "الإطار المعزول",
+        "text": "تعمل البطاقة داخل إطار معزول بالإعداد sandbox=\"allow-scripts\". ليس لها تخزين خاص بها: لا localStorage ولا IndexedDB ولا ملفات تعريف ارتباط. وهي تحتفظ بما تريده بين الزيارات عبر رسالة «احفظ إعداداتي» فقط (حتى 64 كيلوبايت). ولا تستطيع الوصول إلى بطاقة أخرى ولا إلى الصفحة الرئيسية. تنزّل الصفحة الرئيسية ملف البطاقة وتفحصه وتبني صفحة الإطار بنفسها، فلا تحمّل البطاقة شيفرتها ولا نصوصًا برمجية أخرى بنفسها: عناوين النصوص البرمجية محجوبة.",
+        "fix": "احفظ بياناتك عبر رسالة الحفظ، وضع كل الشيفرة في الملف الواحد المبني، ولا تحمّل نصوصًا برمجية من عنوان خارجي."
+      }
+    },
+    {
+      "id": "WR-16",
+      "kind": "information",
+      "checkedAt": ["test-page"],
+      "en": {
+        "title": "Outside calls from the sealed frame",
+        "text": "Every request the widget makes to a declared address carries the header Origin: null. A service the widget uses must allow that, either with Access-Control-Allow-Origin: * or with the literal null. A service that allows only named sites fails inside the frame. The test page shows such a failure as a finding. The load run sees only the first 10 seconds and one click on each control, so a failure that happens later is not seen; the Stable review covers it.",
+        "fix": "Choose a service that allows any origin, or set its Access-Control-Allow-Origin header to * or null."
+      },
+      "ar": {
+        "title": "الاتصال بالخارج من الإطار المعزول",
+        "text": "كل طلب ترسله البطاقة إلى عنوان معلن يحمل الترويسة Origin: null. فعلى الخدمة التي تستعملها البطاقة أن تقبل ذلك، إما بالترويسة Access-Control-Allow-Origin: * وإما بالقيمة null نفسها. والخدمة التي لا تسمح إلا لمواقع محددة بالاسم تفشل داخل الإطار. وتعرض صفحة الاختبار هذا الفشل ملاحظةً. ولا يرى فحص التحميل إلا أول 10 ثوانٍ ونقرة واحدة على كل عنصر تحكم، فلا يُرى فشل يقع بعد ذلك، وتغطيه مراجعة الإصدار المستقر.",
+        "fix": "اختر خدمة تقبل أي مصدر، أو اضبط ترويسة Access-Control-Allow-Origin فيها على * أو null."
+      }
+    }
+  ]
+}

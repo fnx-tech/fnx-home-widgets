@@ -1,0 +1,31 @@
+{
+  "id": "clock-plus",
+  "name": {
+    "en": "Clock",
+    "ar": "ساعة"
+  },
+  "author": "Sara",
+  "sizes": [
+    {
+      "w": 2,
+      "h": 1
+    },
+    {
+      "w": 4,
+      "h": 2
+    }
+  ],
+  "outside": [
+    {
+      "address": "https://api.example.com/time",
+      "reason": {
+        "en": "Reads the time zone",
+        "ar": "يقرأ المنطقة الزمنية"
+      },
+      "when": "When the widget opens"
+    }
+  ],
+  "storage": "none",
+  "version": "1.0.0",
+  "entry": "dist/index.js"
+}

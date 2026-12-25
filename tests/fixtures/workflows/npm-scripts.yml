@@ -1,0 +1,12 @@
+name: npm-scripts
+on:
+  pull_request_target:
+permissions:
+  contents: read
+jobs:
+  build-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - run: npm ci

@@ -1,0 +1,40 @@
+name: Pull request preview
+
+# The preview itself is written by the `preview` job of pr-checks.yml, which holds the verified artifact's id.
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  preview-remove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          path: main
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: main/.nvmrc
+      - name: Open the gh-pages branch folder
+        working-directory: main
+        run: |
+          if git fetch origin gh-pages; then
+            git worktree add "$RUNNER_TEMP/pages" -B gh-pages FETCH_HEAD
+          else
+            echo "No gh-pages branch, nothing to remove."
+            exit 0
+          fi
+      - name: Delete preview/<number>/
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -d "$RUNNER_TEMP/pages" ]; then
+            node main/scripts/preview.mjs remove --number "$NUMBER" --pages "$RUNNER_TEMP/pages"
+            bash main/scripts/push-site.sh "Remove the preview of pull request $NUMBER"
+          fi

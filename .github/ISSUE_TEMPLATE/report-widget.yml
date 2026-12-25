@@ -1,0 +1,29 @@
+name: Report this widget
+description: Tell us something is wrong with a widget in the store. This issue is public.
+title: "[Report] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is a public issue. Do not put passwords or private details in it.
+  - type: input
+    id: widget-id
+    attributes:
+      label: Widget id
+      description: The widget's id, as shown in the store.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The version you are running, for example 1.0.0.
+    validations:
+      required: true
+  - type: textarea
+    id: what-is-wrong
+    attributes:
+      label: What is wrong
+      description: What you expected and what happened instead.
+    validations:
+      required: true

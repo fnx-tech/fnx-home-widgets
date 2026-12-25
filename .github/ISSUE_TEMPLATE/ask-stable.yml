@@ -1,0 +1,25 @@
+name: Ask for Stable review
+description: Ask a reviewer to make one version of your widget Stable.
+title: "[Stable request] "
+body:
+  - type: input
+    id: widget-id
+    attributes:
+      label: Widget id
+      description: The id of your widget.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The version to make Stable, for example 1.0.0.
+    validations:
+      required: true
+  - type: checkboxes
+    id: read-checklist
+    attributes:
+      label: Review checklist
+      options:
+        - label: I have read STABLE-REVIEW.md.
+          required: true

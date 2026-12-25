@@ -1,0 +1,234 @@
+name: Store
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "widgets/**"
+      - stable.json
+      - withdraw.json
+      - collections.json
+      - scripts/**
+      - .github/workflows/store.yml
+  workflow_dispatch:
+    inputs:
+      tried:
+        description: Widget ids already tried in this chain of runs, separated by commas. Leave empty.
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+# A run waits for the one before it. GitHub keeps one waiting run per group and replaces an older waiting one with a newer, which is harmless: every run plans again from main.
+concurrency:
+  group: store-publish
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # One widget per run: the first one that needs a build. `more` says another waits; `tried` is what the next run is handed.
+    outputs:
+      id: ${{ steps.plan.outputs.id }}
+      repo: ${{ steps.plan.outputs.repo }}
+      commit: ${{ steps.plan.outputs.commit }}
+      folder: ${{ steps.plan.outputs.folder }}
+      more: ${{ steps.plan.outputs.more }}
+      tried: ${{ steps.plan.outputs.tried }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Read the record of built versions from the store branch
+        run: |
+          if git fetch --depth=1 origin store; then
+            git show FETCH_HEAD:built.json > "$RUNNER_TEMP/built.json" || echo '{}' > "$RUNNER_TEMP/built.json"
+          else
+            echo '{}' > "$RUNNER_TEMP/built.json"
+          fi
+      - id: plan
+        name: Pick the first pinned commit that is not built yet
+        env:
+          TRIED: ${{ inputs.tried }}
+        run: node scripts/publish-store.mjs plan --main . --record "$RUNNER_TEMP/built.json" --tried "$TRIED" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.id != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {}
+    # Its process may outlive the job and use the run's artifact token, so no later job finds an artifact by name.
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    env:
+      WIDGET_REPO: ${{ needs.plan.outputs.repo }}
+      WIDGET_COMMIT: ${{ needs.plan.outputs.commit }}
+      WIDGET_FOLDER: ${{ needs.plan.outputs.folder }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Make yarn and pnpm available through corepack
+        run: |
+          mkdir -p "$RUNNER_TEMP/corepack-bin"
+          corepack enable --install-directory "$RUNNER_TEMP/corepack-bin"
+          echo "$RUNNER_TEMP/corepack-bin" >> "$GITHUB_PATH"
+      - name: Build the pinned commit
+        continue-on-error: true
+        run: >
+          node scripts/build-pinned.mjs
+          --repo "$WIDGET_REPO"
+          --commit "$WIDGET_COMMIT"
+          --folder "$WIDGET_FOLDER"
+          --work "$RUNNER_TEMP/work"
+          --out "$RUNNER_TEMP/out"
+      - id: upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: built-${{ needs.plan.outputs.id }}
+          path: ${{ runner.temp }}/out
+          if-no-files-found: ignore
+          retention-days: 1
+
+  # Runs the same checks as a pull request on the store build, treating the built artifact as data. No author code and no write permission here.
+  # package.json and the lock files for the audit are fetched again from the pinned commit by check-built.mjs; the ones in the artifact are dropped.
+  verify-built:
+    needs: [plan, build]
+    if: ${{ !cancelled() && needs.plan.outputs.id != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      checked-id: ${{ steps.upload.outputs.artifact-id }}
+    env:
+      WIDGET_REPO: ${{ needs.plan.outputs.repo }}
+      WIDGET_COMMIT: ${{ needs.plan.outputs.commit }}
+      WIDGET_FOLDER: ${{ needs.plan.outputs.folder }}
+      WIDGET_ID: ${{ needs.plan.outputs.id }}
+      BUILT_ID: ${{ needs.build.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Make yarn and pnpm available through corepack
+        run: |
+          mkdir -p "$RUNNER_TEMP/corepack-bin"
+          corepack enable --install-directory "$RUNNER_TEMP/corepack-bin"
+          echo "$RUNNER_TEMP/corepack-bin" >> "$GITHUB_PATH"
+      - name: Install the headless browser for the load run (this job only)
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.66.1
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: env.BUILT_ID != ''
+        continue-on-error: true
+        with:
+          artifact-ids: ${{ env.BUILT_ID }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/in
+      - name: Run the checks, the load run and the audit on the built artifact
+        continue-on-error: true
+        run: >
+          node scripts/check-built.mjs
+          --from "$RUNNER_TEMP/in"
+          --out "$RUNNER_TEMP/checked"
+          --id "$WIDGET_ID"
+          --repo "$WIDGET_REPO"
+          --commit "$WIDGET_COMMIT"
+          --folder "$WIDGET_FOLDER"
+          --commit-changed false
+      - id: upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: checked-${{ needs.plan.outputs.id }}
+          path: ${{ runner.temp }}/checked
+          if-no-files-found: ignore
+          retention-days: 1
+
+  publish:
+    needs: [plan, verify-built]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          path: main
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: main/.nvmrc
+      - id: ids
+        name: Read the id of the verified artifact
+        env:
+          OUTPUTS: ${{ toJSON(needs.verify-built.outputs) }}
+        run: node main/scripts/publish-store.mjs ids >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: steps.ids.outputs.ids != ''
+        with:
+          artifact-ids: ${{ steps.ids.outputs.ids }}
+          path: built
+      - name: Open the store branch folder
+        working-directory: main
+        run: |
+          if git fetch origin store; then
+            git worktree add ../store -B store FETCH_HEAD
+          else
+            git worktree add --detach ../store
+            git -C ../store checkout --orphan store
+            git -C ../store rm -rf --quiet . || true
+          fi
+      - name: Write the built files and store.json
+        run: node main/scripts/publish-store.mjs publish --main main --store store --built built
+      - name: Push one commit to the store branch
+        working-directory: store
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update the store"
+          git push origin store
+
+  # Starts this workflow again for the widgets still waiting. It runs after publish, so the next plan reads the record this run pushed.
+  publish-next:
+    needs: [plan, publish]
+    if: ${{ !cancelled() && needs.plan.outputs.more == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Start the store workflow again for the next widget
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TRIED: ${{ needs.plan.outputs.tried }}
+        run: node scripts/start-store.mjs

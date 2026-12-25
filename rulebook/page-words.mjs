@@ -1,0 +1,248 @@
+// The words of the rulebook pages and the site's start page that are not in rules.json, messages.json or widget.schema.json.
+// Both languages carry the same keys in the same order; the page builder lays them out identically.
+export const PAGE_WORDS = {
+  en: {
+    lang: 'en',
+    dir: 'ltr',
+    otherLanguage: 'العربية',
+    pageTitle: 'The widget rulebook',
+    intro:
+      'This is everything you need to publish a widget in the fnx.tools store: what goes in the folder, what the info file says, how the widget talks to the page, and every rule the checks apply. Each rule says what to do and why. You do not need to have published anything before.',
+    links: 'Where to go next',
+    testPageLink: 'The test page: drop in your built widget and see it at every size, in both languages, light and dark.',
+    starterGuideLink: 'The starter guide: make your first widget step by step, from a free GitHub account to the store.',
+    examplesLink: 'The examples: six versions of one widget, the exam calendar, each reading its list from a different place.',
+    partsComing: 'The shared Fenix parts are coming; nothing to link yet.',
+    rulesVersion: 'Rules version',
+    contents: 'Contents',
+
+    folderTitle: 'The folder',
+    folderIntro: 'A widget is one folder in your own public GitHub repo. The store points at it; it never copies it. These are its parts.',
+    folderFiles: [
+      ['widget.json', 'The info file. What the store and the page show before the widget runs.'],
+      ['the entry file', 'The one built file the widget runs. widget.json names it in the field entry.'],
+      ['words/en.json and words/ar.json', 'Every word the widget shows, in English and in Arabic, under the same keys.'],
+      ['icon.svg', 'The icon the store shows.'],
+      ['README.md', 'What the widget does, and what it contacts and why.'],
+      ['LICENSE', 'The MIT licence text. Every store widget is MIT.'],
+      [
+        'package.json and a lock file',
+        'Only when the widget installs npm packages: commit package-lock.json, pnpm-lock.yaml or yarn.lock beside package.json.',
+      ],
+    ],
+    folderNeverTitle: 'What a widget does not do',
+    folderNever:
+      'It does not store data on its own, load other scripts, reach another widget or the page, or contact an address it did not declare. The sections below say why and what to do instead.',
+
+    infoTitle: 'The info file: widget.json',
+    infoIntro: 'A plain JSON file with these fields and no others. Here is a complete one.',
+    infoFieldsTitle: 'The fields',
+    infoReact:
+      'The field react is optional. With "react": true, the page puts React 19.3 and React DOM into the widget\'s frame before the widget\'s code. The widget finds React and ReactDOM as globals. It must not bundle React itself or try to download it. The shared file is not counted in the size limit. A widget that does not set the field gets no React.',
+    fieldHeader: 'Field',
+    requiredHeader: 'Required',
+    meaningHeader: 'What it holds',
+    yes: 'Yes',
+    infoFields: {
+      id: 'Lowercase letters, digits and hyphens, at most 40. The same as the name of your pointer file in the store.',
+      name: 'The widget name, as { "en": "...", "ar": "..." }. Both are required.',
+      author: 'Your name as it shows in the store.',
+      sizes: 'The boxes the widget offers, in grid cells, as { "w": 2, "h": 1 }. One to three sizes; none wider than 20 columns.',
+      outside:
+        'Every outside address the widget contacts. Each has an address (https, no wildcard), a reason (why, as { "en": "...", "ar": "..." }, both required) and a when (at which moment). An empty list when it contacts none.',
+      storage: 'Where the widget keeps its data: none, fenix (Fenix space) or own (an address of your own, which must also be in outside).',
+      version: 'Three whole numbers joined by dots, such as 1.2.0. It changes whenever the commit in the pointer changes.',
+      react: 'Optional. true when the widget uses the shared React file; leave it out otherwise.',
+      entry: 'The path of the one file the widget runs, such as dist/index.js.',
+    },
+
+    messagesTitle: 'Messages and CSS variables',
+    messagesIntro:
+      'The widget and the frame talk with a short list of messages and nothing else. Every message is an object with a type field plus the fields listed here. You may use the helper file below or write them by hand.',
+    directionHeader: 'Direction',
+    typeHeader: 'Type',
+    fieldsHeader: 'Fields',
+    frameToWidget: 'frame to widget',
+    widgetToFrame: 'widget to frame',
+    noFields: 'none',
+    variablesTitle: 'CSS variables',
+    variablesIntro:
+      "The frame also hands the page's colours, font and corner radius to the widget as these CSS variables. Using them is your choice. Sample values:",
+    variableHeader: 'Variable',
+    lightHeader: 'Light',
+    darkHeader: 'Dark',
+
+    helperTitle: 'The helper file',
+    helperIntro:
+      'An optional small file that wraps the messages, so you write "when the settings arrive, do this" and "save these settings". Copy it into your widget; do not load it from an address, because the frame blocks every address you did not declare. Copy this text into a file named fnx-widget.js:',
+    helperUse: 'Then use it like this:',
+
+    rulesTitle: 'The rules',
+    rulesIntro:
+      'Each rule has a number, what it asks, and the fix when it fails. Rules marked "check" fail the widget; "advice" and "information" never fail it.',
+    kindLabels: { check: 'Check', advice: 'Advice', information: 'Information' },
+    fixLabel: 'The fix',
+    whereLabel: 'Checked by',
+    messagesLabel: 'Messages you may see',
+    places: { 'test-page': 'the test page', store: 'the checks on your pull request', reviewer: 'the Stable reviewer' },
+    nobody: 'nobody: it is for you to know',
+    limitLabel: 'Limit',
+    bytes: 'bytes',
+
+    checksTitle: 'Where each rule is checked',
+    checksIntro:
+      'The test page checks what it can from the built file alone. Everything that needs your repo or the store (lock file, licence, version, known-bad packages) is checked when you open the pull request. A person reads the rest before a widget becomes Stable.',
+    ruleHeader: 'Rule',
+    placeHeader: 'Checked by',
+    switchHint: 'This page in another language',
+
+    markHint: 'The start page of the widget store',
+    shotAlt: 'The test page with the exam calendar widget open at its three sizes, and the checks below it.',
+    startTitle: 'The fnx.tools widget store',
+    startIntro:
+      'A widget is a small card on the fnx.tools homepage, and anyone can make one. Your code stays in your own public GitHub repository; the store keeps one small pointer file per widget, the rules, and the checks that run on every pull request.',
+    startGuideButton: 'Make your first widget',
+    startTestButton: 'Open the test page',
+    pathTitle: 'How a widget reaches fnx.tools',
+    pathSteps: [
+      ['Your repository', 'You build the widget in your own public GitHub repository.'],
+      ['One pointer file', 'A pull request here adds widgets/<id>.json: your repository and the exact commit.'],
+      ['The checks', 'They build that commit, apply the rules and write the result in a comment.'],
+      ['The store', 'A pull request that changes only your pointer and passes every check merges by itself.'],
+      ['fnx.tools', 'Within a day the widget is live as Beta. A person reviews it before it becomes Stable.'],
+    ],
+    groupMake: 'Make a widget',
+    groupCheck: 'Check it',
+    groupSend: 'Send it to the store',
+    startLinks: {
+      guide: [
+        'Make your own widget and add it to the store',
+        'The guide, step by step, from a free GitHub account to your widget in the store. Every step is done on the GitHub website.',
+      ],
+      starter: ['The starter widget', 'A small working widget that says "Hello" in English and Arabic. Copy it as your own repository.'],
+      examples: ['The examples', 'Six versions of one widget, the exam calendar, each reading its list from a different place.'],
+      rulebook: ['The widget rulebook', 'What goes in the folder, how the widget talks to the page, and every rule the checks apply.'],
+      testPage: ['Widget test page', 'Drop in your built widget and see it at every size, in English and Arabic, light and dark. Nothing is uploaded.'],
+      repo: ['The store repository', 'Open your pull request here. It also holds the pointer files and the lists of Stable and withdrawn widgets.'],
+    },
+    madeBy: 'Made by Fenix Technology',
+  },
+  ar: {
+    lang: 'ar',
+    dir: 'rtl',
+    otherLanguage: 'English',
+    pageTitle: 'دليل قواعد البطاقات',
+    intro:
+      'هنا كل ما تحتاجه لنشر بطاقة في متجر fnx.tools: ما يوضع في المجلد، وما يقوله ملف المعلومات، وكيف تتخاطب البطاقة مع الصفحة، وكل قاعدة تطبّقها الفحوص. تذكر كل قاعدة ما عليك فعله ولماذا. ولا يلزم أن تكون قد نشرت شيئًا من قبل.',
+    links: 'إلى أين بعد ذلك',
+    testPageLink: 'صفحة الاختبار: أسقط فيها بطاقتك المبنية وشاهدها بكل الأحجام، بالعربية والإنجليزية، وفي الوضعين الفاتح والداكن.',
+    starterGuideLink: 'دليل البدء: اصنع بطاقتك الأولى خطوة بخطوة، من حساب GitHub مجاني حتى المتجر.',
+    examplesLink: 'الأمثلة: ست نسخ من بطاقة واحدة هي تقويم الامتحانات، تقرأ كل نسخة قائمتها من مكان مختلف.',
+    partsComing: 'أجزاء فينيكس المشتركة قيد الإعداد، ولا رابط لها بعد.',
+    rulesVersion: 'إصدار القواعد',
+    contents: 'المحتويات',
+
+    folderTitle: 'المجلد',
+    folderIntro: 'البطاقة مجلد واحد في مستودع GitHub العام الخاص بك. يشير إليه المتجر ولا ينسخه. وهذه أجزاؤه.',
+    folderFiles: [
+      ['widget.json', 'ملف المعلومات: ما يعرضه المتجر والصفحة قبل تشغيل البطاقة.'],
+      ['ملف التشغيل', 'الملف الواحد المبني الذي تعمل به البطاقة. يذكره widget.json في الحقل entry.'],
+      ['words/en.json وwords/ar.json', 'كل كلمة تعرضها البطاقة بالإنجليزية وبالعربية، تحت المفاتيح نفسها.'],
+      ['icon.svg', 'الأيقونة التي يعرضها المتجر.'],
+      ['README.md', 'ما تفعله البطاقة، وما تتصل به ولماذا.'],
+      ['LICENSE', 'نص ترخيص MIT. كل بطاقات المتجر بترخيص MIT.'],
+      ['package.json وملف القفل', 'فقط إذا كانت البطاقة تثبّت حزم npm: ارفع package-lock.json أو pnpm-lock.yaml أو yarn.lock بجانب package.json.'],
+    ],
+    folderNeverTitle: 'ما لا تفعله البطاقة',
+    folderNever:
+      'لا تخزّن بيانات بنفسها، ولا تحمّل نصوصًا برمجية أخرى، ولا تصل إلى بطاقة أخرى ولا إلى الصفحة، ولا تتصل بعنوان لم تعلنه. وتشرح الأقسام التالية السبب وما تفعله بدلًا من ذلك.',
+
+    infoTitle: 'ملف المعلومات: widget.json',
+    infoIntro: 'ملف JSON بسيط فيه هذه الحقول وحدها. وهذا مثال كامل منه.',
+    infoFieldsTitle: 'الحقول',
+    infoReact:
+      'الحقل react اختياري. عند كتابة "react": true تضع الصفحة React 19.3 وReact DOM في إطار البطاقة قبل شيفرتها. تجد البطاقة React وReactDOM متغيّرين عامّين جاهزين. يجب ألا تضمّن البطاقة React في ملفها وألا تحاول تنزيله. لا يُحتسب الملف المشترك ضمن حدّ الحجم. والبطاقة التي لا تضبط هذا الحقل لا تحصل على React.',
+    fieldHeader: 'الحقل',
+    requiredHeader: 'إلزامي',
+    meaningHeader: 'ما يحمله',
+    yes: 'نعم',
+    infoFields: {
+      id: 'أحرف إنجليزية صغيرة وأرقام وشرطات، بحد أقصى 40. وهو نفسه اسم ملف المؤشر الخاص بك في المتجر.',
+      name: 'اسم البطاقة على الشكل { "en": "...", "ar": "..." }. الاسمان إلزاميان.',
+      author: 'اسمك كما يظهر في المتجر.',
+      sizes: 'المربعات التي تقدّمها البطاقة بعدد خلايا الشبكة، على الشكل { "w": 2, "h": 1 }. من حجم إلى ثلاثة أحجام، ولا يزيد العرض على 20 عمودًا.',
+      outside:
+        'كل عنوان خارجي تتصل به البطاقة. لكل عنوان address (عنوان https دون رمز بدل)، وreason (السبب، على الشكل { "en": "...", "ar": "..." } ولا بد من اللغتين)، وwhen (وقت الاتصال به). وتكون القائمة فارغة إن لم تتصل بشيء.',
+      storage: 'أين تحفظ البطاقة بياناتها: none (لا شيء)، أو fenix (مساحة فينيكس)، أو own (عنوان خاص بك يجب أن يكون مذكورًا أيضًا في outside).',
+      version: 'ثلاثة أعداد صحيحة تفصل بينها نقاط، مثل 1.2.0. ويتغير كلما تغيّر رقم الإيداع (commit) في ملف المؤشر.',
+      react: 'اختياري. القيمة true تعني أن البطاقة تستعمل ملف React المشترك؛ واتركه إن لم تستعمله.',
+      entry: 'مسار الملف الواحد الذي تعمل به البطاقة، مثل dist/index.js.',
+    },
+
+    messagesTitle: 'الرسائل ومتغيرات CSS',
+    messagesIntro:
+      'تتخاطب البطاقة والإطار بقائمة قصيرة من الرسائل ولا شيء غيرها. كل رسالة كائن فيه حقل type إضافةً إلى الحقول المذكورة هنا. يمكنك استعمال ملف المساعد أدناه أو كتابتها بنفسك.',
+    directionHeader: 'الاتجاه',
+    typeHeader: 'النوع',
+    fieldsHeader: 'الحقول',
+    frameToWidget: 'من الإطار إلى البطاقة',
+    widgetToFrame: 'من البطاقة إلى الإطار',
+    noFields: 'لا حقول',
+    variablesTitle: 'متغيرات CSS',
+    variablesIntro: 'يمرّر الإطار أيضًا ألوان الصفحة وخطها وانحناء زواياها إلى البطاقة على شكل هذه المتغيرات. واستعمالها اختيار لك. وهذه قيم نموذجية:',
+    variableHeader: 'المتغير',
+    lightHeader: 'فاتح',
+    darkHeader: 'داكن',
+
+    helperTitle: 'ملف المساعد',
+    helperIntro:
+      'ملف صغير اختياري يغلّف الرسائل، فتكتب «عندما تصل الإعدادات افعل كذا» و«احفظ هذه الإعدادات». انسخه إلى بطاقتك ولا تحمّله من عنوان خارجي، لأن الإطار يحجب كل عنوان لم تعلنه. انسخ هذا النص إلى ملف اسمه fnx-widget.js:',
+    helperUse: 'ثم استعمله هكذا:',
+
+    rulesTitle: 'القواعد',
+    rulesIntro: 'لكل قاعدة رقم، وما تطلبه، وما يُصلح الأمر عند الفشل. القواعد المعلَّمة «فحص» تُفشل البطاقة، أما «نصيحة» و«معلومة» فلا تُفشلانها أبدًا.',
+    kindLabels: { check: 'فحص', advice: 'نصيحة', information: 'معلومة' },
+    fixLabel: 'الإصلاح',
+    whereLabel: 'يتحقق منها',
+    messagesLabel: 'رسائل قد تراها',
+    places: { 'test-page': 'صفحة الاختبار', store: 'فحوص طلب الدمج (pull request)', reviewer: 'مراجع الإصدار المستقر' },
+    nobody: 'لا أحد: هي للعلم',
+    limitLabel: 'الحد',
+    bytes: 'بايت',
+
+    checksTitle: 'أين تُفحص كل قاعدة',
+    checksIntro:
+      'تفحص صفحة الاختبار ما تستطيع فحصه من الملف المبني وحده. وما يحتاج إلى مستودعك أو إلى المتجر (ملف القفل والترخيص والإصدار والحزم المعروفة بثغراتها) يُفحص عند فتح طلب الدمج. ويقرأ شخص الباقي قبل أن تصبح البطاقة مستقرة.',
+    ruleHeader: 'القاعدة',
+    placeHeader: 'يتحقق منها',
+    switchHint: 'هذه الصفحة بلغة أخرى',
+
+    markHint: 'الصفحة الأولى لمتجر البطاقات',
+    shotAlt: 'صفحة الاختبار وفيها بطاقة تقويم الامتحانات بأحجامها الثلاثة، وتحتها نتائج الفحوص.',
+    startTitle: 'متجر بطاقات fnx.tools',
+    startIntro:
+      'البطاقة مربّع صغير على الصفحة الرئيسية في fnx.tools، ويستطيع أي أحد أن يصنع بطاقة. تبقى شيفرتك في مستودع GitHub العام الخاص بك، ويحفظ المتجر ملف مؤشر صغيرًا واحدًا لكل بطاقة، مع القواعد والفحوص التي تعمل على كل طلب دمج.',
+    startGuideButton: 'اصنع بطاقتك الأولى',
+    startTestButton: 'افتح صفحة الاختبار',
+    pathTitle: 'كيف تصل البطاقة إلى fnx.tools',
+    pathSteps: [
+      ['مستودعك', 'تبني البطاقة في مستودع GitHub العام الخاص بك.'],
+      ['ملف مؤشر واحد', 'يضيف طلب دمج هنا الملف widgets/<id>.json، وفيه مستودعك ورقم الإيداع بعينه.'],
+      ['الفحوص', 'تبني ذلك الإيداع، وتطبّق القواعد، وتكتب النتيجة في تعليق.'],
+      ['المتجر', 'طلب الدمج الذي لا يغيّر إلا ملف مؤشرك وينجح في كل الفحوص يُدمج من تلقاء نفسه.'],
+      ['fnx.tools', 'خلال يوم تصبح البطاقة متاحة بصفتها تجريبية، ويراجعها شخص قبل أن تصبح مستقرة.'],
+    ],
+    groupMake: 'اصنع بطاقة',
+    groupCheck: 'افحصها',
+    groupSend: 'أرسلها إلى المتجر',
+    startLinks: {
+      guide: ['اصنع بطاقتك الخاصة وأضفها إلى المتجر', 'الدليل خطوة بخطوة، من حساب GitHub مجاني حتى تصل بطاقتك إلى المتجر. وكل خطوة تتم على موقع GitHub.'],
+      starter: ['البطاقة الجاهزة', 'بطاقة صغيرة تعمل، تعرض «مرحبًا» بالعربية والإنجليزية. انسخها لتصبح مستودعك الخاص.'],
+      examples: ['الأمثلة', 'ست نسخ من بطاقة واحدة هي تقويم الامتحانات، تقرأ كل نسخة قائمتها من مكان مختلف.'],
+      rulebook: ['دليل قواعد البطاقات', 'ما يوضع في المجلد، وكيف تتخاطب البطاقة مع الصفحة، وكل قاعدة تطبّقها الفحوص.'],
+      testPage: ['صفحة اختبار البطاقات', 'أسقط بطاقتك المبنية وشاهدها بكل أحجامها، بالعربية والإنجليزية، وفي الوضعين الفاتح والداكن. لا يُرفع شيء.'],
+      repo: ['مستودع المتجر', 'افتح طلب الدمج هنا. وفيه أيضًا ملفات المؤشرات وقائمتا البطاقات المستقرة والمسحوبة.'],
+    },
+    madeBy: 'من تطوير تقنية العنقاء',
+  },
+};

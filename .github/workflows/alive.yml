@@ -1,0 +1,67 @@
+name: Alive
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-withdraw
+  cancel-in-progress: false
+
+jobs:
+  withdraw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - id: alive
+        name: Ask GitHub whether each pinned commit still exists
+        run: |
+          status=0
+          node scripts/check-alive.mjs --main . --out "$RUNNER_TEMP/alive.json" || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      # `main` takes changes only through a pull request a person merges, so the job asks for the change instead of making it.
+      - name: Open one issue per widget whose commit is gone, unless one is open
+        run: |
+          if [ "$(jq '.gone | length' "$RUNNER_TEMP/alive.json")" = "0" ]; then
+            echo "Every pinned commit is still there."
+            exit 0
+          fi
+          gh label create withdraw --repo "$REPO" --description "A widget to withdraw: its pinned commit is gone" 2>/dev/null || true
+          open="$(gh issue list --repo "$REPO" --label withdraw --state open --limit 500 --json title --jq '.[].title')"
+          git diff -- withdraw.json stable.json > "$RUNNER_TEMP/change.txt"
+          for id in $(jq -r '.gone[]' "$RUNNER_TEMP/alive.json"); do
+            title="Withdraw: $id"
+            if grep -qxF "$title" <<< "$open"; then continue; fi
+            {
+              echo "The daily check found that the pinned commit of the widget \`$id\` no longer exists. Homepages keep the version they have, and its files stay on the hosting."
+              echo
+              echo "To withdraw it, merge a pull request with this change to \`withdraw.json\` and \`stable.json\` (it covers every widget found gone today):"
+              echo
+              echo '```diff'
+              cat "$RUNNER_TEMP/change.txt"
+              echo '```'
+            } > "$RUNNER_TEMP/body.md"
+            gh issue create --repo "$REPO" --label withdraw --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          done
+      - name: Fail the run when a request failed for another reason
+        if: steps.alive.outputs.status != '0'
+        run: |
+          echo "At least one commit could not be checked."
+          exit 1

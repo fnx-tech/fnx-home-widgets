@@ -1,0 +1,70 @@
+name: Pages site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - test-page/**
+      - checker/*.mjs
+      - rulebook/**
+      - helper/**
+      - scripts/publish-site.mjs
+      - scripts/push-site.sh
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Build the site folder
+        run: node scripts/publish-site.mjs build --out "$RUNNER_TEMP/site"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: site
+          path: ${{ runner.temp }}/site
+          include-hidden-files: true
+          retention-days: 1
+
+  publish-site:
+    needs: build-site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          path: main
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: main/.nvmrc
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: site
+          path: ${{ runner.temp }}/site
+      - name: Open the gh-pages branch folder
+        working-directory: main
+        run: |
+          if git fetch origin gh-pages; then
+            git worktree add "$RUNNER_TEMP/pages" -B gh-pages FETCH_HEAD
+          else
+            git worktree add --detach "$RUNNER_TEMP/pages"
+            git -C "$RUNNER_TEMP/pages" checkout --orphan gh-pages
+            git -C "$RUNNER_TEMP/pages" rm -rf --quiet . || true
+          fi
+      - name: Replace the site's own folders and nothing else
+        run: node main/scripts/publish-site.mjs sync --site "$RUNNER_TEMP/site" --pages "$RUNNER_TEMP/pages"
+      - name: Push one commit to gh-pages
+        run: bash main/scripts/push-site.sh "Update the site"
