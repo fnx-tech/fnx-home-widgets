@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Widget test page</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --fnx-color-background: #ffffff; --fnx-color-text: #1a1a1a; --fnx-color-muted: #5f6368; --fnx-color-accent: #1a73e8; --fnx-color-border: #dadce0; --fnx-font-family: system-ui, sans-serif; --fnx-radius: 8px; }
+* { box-sizing: border-box; }
+html, body { overscroll-behavior: none; }
+body { margin: 0; background: var(--fnx-color-background); color: var(--fnx-color-text); font: 16px/1.6 var(--fnx-font-family); }
+main { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+a { color: var(--fnx-color-accent); }
+#rulebook-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
+h1 { font-size: 1.8rem; margin: 0 0 0.5rem; }
+h2 { font-size: 1.3rem; margin: 2rem 0 0.5rem; border-block-end: 1px solid var(--fnx-color-border); }
+h3 { font-size: 1.05rem; margin: 1.2rem 0 0.4rem; }
+.muted { color: var(--fnx-color-muted); }
+.bar { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-block: 1rem; }
+.group { display: flex; align-items: center; gap: 0.5rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+.group legend { float: inline-start; padding: 0; }
+.group button, #link-form button { font: inherit; min-height: 2.75rem; padding: 0.35rem 0.9rem; border: 1px solid var(--fnx-color-border); border-radius: var(--fnx-radius); background: transparent; color: inherit; cursor: pointer; }
+.group button[aria-pressed="true"] { background: var(--fnx-color-accent); border-color: var(--fnx-color-accent); color: var(--fnx-color-background); }
+#drop { display: block; border: 2px dashed var(--fnx-color-border); border-radius: var(--fnx-radius); padding: 1.5rem; text-align: center; cursor: pointer; }
+#drop.over { border-color: var(--fnx-color-accent); }
+#drop input { display: block; margin: 0.8rem auto 0; max-width: 100%; }
+#link-form { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+#link-form label { flex-basis: 100%; }
+#link-input { flex: 1; min-width: 12rem; min-height: 2.75rem; font: inherit; padding: 0.35rem 0.6rem; border: 1px solid var(--fnx-color-border); border-radius: var(--fnx-radius); background: transparent; color: inherit; direction: ltr; }
+#status { min-height: 1.6rem; margin-top: 1rem; }
+#boxes { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
+.box figure { margin: 0; }
+.box figcaption { font-size: 0.85rem; color: var(--fnx-color-muted); margin-bottom: 0.3rem; direction: ltr; unicode-bidi: plaintext; }
+.box iframe { border-radius: var(--fnx-radius); outline: 1px solid var(--fnx-color-border); }
+.summary-ok { color: #188038; font-weight: 600; }
+.summary-fail { color: #c5221f; font-weight: 600; }
+ul.problems, ul.later { list-style: none; padding: 0; margin: 0; }
+.finding { border: 1px solid var(--fnx-color-border); border-radius: var(--fnx-radius); padding: 0.6rem 0.9rem; margin-block: 0.6rem; }
+.finding-fail { border-inline-start: 4px solid #c5221f; }
+.finding-note { border-inline-start: 4px solid #f9ab00; }
+.finding-skipped { color: var(--fnx-color-muted); }
+.finding p { margin: 0.3rem 0 0; }
+.fix { border-inline-start: 3px solid var(--fnx-color-accent); padding-inline-start: 0.6rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1 data-word="title">Widget test page</h1>
+  <p data-word="intro">Drop in your built widget, or paste a link to it, and see it at every size it offers, in English and Arabic, light and dark. Nothing is uploaded: the widget runs in your browser only.</p>
+  <p><a id="rulebook-link" href="../rulebook/pages/en.html" data-word="rulebook">Read the rulebook</a></p>
+
+  <div class="bar">
+    <fieldset class="group">
+      <legend data-word="language">Language</legend>
+      <button type="button" data-language="en" data-word="langEn">English</button>
+      <button type="button" data-language="ar" data-word="langAr">العربية</button>
+    </fieldset>
+    <fieldset class="group">
+      <legend data-word="theme">Look</legend>
+      <button type="button" data-mode="light" data-word="light">Light</button>
+      <button type="button" data-mode="dark" data-word="dark">Dark</button>
+    </fieldset>
+  </div>
+
+  <label id="drop" for="files">
+    <strong data-word="dropTitle">Drop your widget files here, or choose them</strong>
+    <span class="muted" data-word="dropHelp">The built file (for example widget.js). Its first line carries the widget info and words.</span>
+    <input id="files" type="file" multiple>
+  </label>
+
+  <form id="link-form">
+    <label for="link-input" data-word="linkLabel">Or paste a link to the built file</label>
+    <input id="link-input" type="url" inputmode="url" placeholder="https://">
+    <button type="submit" data-word="linkButton">Open</button>
+    <span class="muted" data-word="linkHelp">The link to the built file. Its first line carries the widget info and words.</span>
+  </form>
+
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <h2 data-word="sizesTitle">Sizes</h2>
+  <p class="muted" data-word="frameHolder">The widget is shown in a sealed frame: it has no storage of its own and no access to this page.</p>
+  <div id="boxes"></div>
+  <p id="notice" class="muted" role="status" aria-live="polite"></p>
+
+  <h2 data-word="findingsTitle">Checks</h2>
+  <div id="findings"></div>
+</main>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The widget rulebook</title>
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: light dark; --bg: #fff; --text: #1a1a1a; --muted: #5f6368; --line: #dadce0; --code: #f3f4f6; --accent: #1a73e8; }
+@media (prefers-color-scheme: dark) { :root { --bg: #17181a; --text: #ececec; --muted: #9aa0a6; --line: #3c4043; --code: #232427; --accent: #8ab4f8; } }
+* { box-sizing: border-box; }
+html, body { overscroll-behavior: none; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+a { color: var(--accent); }
+h1 { font-size: 1.8rem; margin: 0.5rem 0; }
+h2 { font-size: 1.35rem; margin-top: 2.5rem; border-block-end: 1px solid var(--line); padding-block-end: 0.3rem; }
+h3 { font-size: 1.1rem; margin-block: 0 0.4rem; }
+.muted { color: var(--muted); }
+.switch { float: inline-end; }
+pre { background: var(--code); padding: 0.8rem; overflow-x: auto; overflow-y: hidden; overscroll-behavior: none; direction: ltr; text-align: left; border-radius: 6px; font-size: 0.85rem; }
+code { background: var(--code); padding: 0.05rem 0.3rem; border-radius: 4px; direction: ltr; unicode-bidi: isolate; }
+pre code { background: none; padding: 0; }
+.scroll { overflow-x: auto; overflow-y: hidden; overscroll-behavior: none; }
+nav a, td a { display: inline-flex; align-items: center; min-width: 2.75rem; min-height: 2.75rem; }
+main > ul a { display: inline-flex; align-items: center; min-width: 2.75rem; min-height: 2.75rem; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--line); padding: 0.4rem 0.6rem; text-align: start; vertical-align: top; }
+.rule { border: 1px solid var(--line); border-radius: 8px; padding: 0.8rem 1rem; margin-block: 1rem; }
+.kind { font-size: 0.8rem; color: var(--muted); }
+.fix { border-inline-start: 3px solid var(--accent); padding-inline-start: 0.7rem; margin-block: 0.6rem; }
+ul.messages { margin-block: 0.3rem; }
+</style>
+</head>
+<body>
+<main>
+<a class="switch" href="ar.html" hreflang="ar" lang="ar" title="This page in another language">العربية</a>
+<h1>The widget rulebook</h1>
+<p class="muted">Rules version: 1</p>
+<p>This is everything you need to publish a widget in the fnx.tools store: what goes in the folder, what the info file says, how the widget talks to the page, and every rule the checks apply. Each rule says what to do and why. You do not need to have published anything before.</p>
+<h2>Where to go next</h2>
+<ul>
+<li><a href="../../test-page/index.html">The test page: drop in your built widget and see it at every size, in both languages, light and dark.</a></li>
+<li>The starter guide that walks through a first widget is coming; it will be linked here.</li>
+<li>The example kit and the shared Fenix parts are coming; nothing to link yet.</li>
+</ul>
+<nav aria-label="Contents"><strong>Contents</strong><ol><li><a href="#folder">The folder</a></li><li><a href="#info">The info file: widget.json</a></li><li><a href="#messages">Messages and CSS variables</a></li><li><a href="#helper">The helper file</a></li><li><a href="#rules">The rules</a></li><li><a href="#checks">Where each rule is checked</a></li></ol></nav>
+<section id="folder"><h2>The folder</h2><p>A widget is one folder in your own public GitHub repo. The store points at it; it never copies it. These are its parts.</p><ol><li><code>widget.json</code>: The info file. What the store and the page show before the widget runs.</li><li><code>the entry file</code>: The one built file the widget runs. widget.json names it in the field entry.</li><li><code>words/en.json and words/ar.json</code>: Every word the widget shows, in English and in Arabic, under the same keys.</li><li><code>icon.svg</code>: The icon the store shows.</li><li><code>README.md</code>: What the widget does, and what it contacts and why.</li><li><code>LICENSE</code>: The MIT licence text. Every store widget is MIT.</li><li><code>package.json and a lock file</code>: Only when the widget installs npm packages: commit package-lock.json, pnpm-lock.yaml or yarn.lock beside package.json.</li></ol>
+<h3>What a widget does not do</h3><p>It does not store data on its own, load other scripts, reach another widget or the page, or contact an address it did not declare. The sections below say why and what to do instead.</p></section>
+<section id="info"><h2>The info file: widget.json</h2><p>A plain JSON file with these fields and no others. Here is a complete one.</p><pre><code>{
+  &quot;id&quot;: &quot;clock-plus&quot;,
+  &quot;name&quot;: {
+    &quot;en&quot;: &quot;Clock&quot;,
+    &quot;ar&quot;: &quot;ساعة&quot;
+  },
+  &quot;author&quot;: &quot;Sara&quot;,
+  &quot;sizes&quot;: [
+    {
+      &quot;w&quot;: 2,
+      &quot;h&quot;: 1
+    },
+    {
+      &quot;w&quot;: 4,
+      &quot;h&quot;: 2
+    }
+  ],
+  &quot;outside&quot;: [
+    {
+      &quot;address&quot;: &quot;https://api.example.com/time&quot;,
+      &quot;reason&quot;: {
+        &quot;en&quot;: &quot;Reads the time zone&quot;,
+        &quot;ar&quot;: &quot;يقرأ المنطقة الزمنية&quot;
+      },
+      &quot;when&quot;: &quot;When the widget opens&quot;
+    }
+  ],
+  &quot;storage&quot;: &quot;none&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;entry&quot;: &quot;dist/index.js&quot;
+}</code></pre>
+<h3>The fields</h3><div class="scroll"><table><thead><tr><th>Field</th><th>Required</th><th>What it holds</th></tr></thead><tbody><tr><td><code>id</code></td><td>Yes</td><td>Lowercase letters, digits and hyphens, at most 40. The same as the name of your pointer file in the store.</td></tr><tr><td><code>name</code></td><td>Yes</td><td>The widget name, as { &quot;en&quot;: &quot;...&quot;, &quot;ar&quot;: &quot;...&quot; }. Both are required.</td></tr><tr><td><code>author</code></td><td>Yes</td><td>Your name as it shows in the store.</td></tr><tr><td><code>sizes</code></td><td>Yes</td><td>The boxes the widget offers, in grid cells, as { &quot;w&quot;: 2, &quot;h&quot;: 1 }. One to three sizes; none wider than 20 columns.</td></tr><tr><td><code>outside</code></td><td>Yes</td><td>Every outside address the widget contacts. Each has an address (https, no wildcard), a reason (why, as { &quot;en&quot;: &quot;...&quot;, &quot;ar&quot;: &quot;...&quot; }, both required) and a when (at which moment). An empty list when it contacts none.</td></tr><tr><td><code>storage</code></td><td>Yes</td><td>Where the widget keeps its data: none, fenix (Fenix space) or own (an address of your own, which must also be in outside).</td></tr><tr><td><code>version</code></td><td>Yes</td><td>Three whole numbers joined by dots, such as 1.2.0. It changes whenever the commit in the pointer changes.</td></tr><tr><td><code>entry</code></td><td>Yes</td><td>The path of the one file the widget runs, such as dist/index.js.</td></tr></tbody></table></div></section>
+<section id="messages"><h2>Messages and CSS variables</h2><p>The widget and the frame talk with a short list of messages and nothing else. Every message is an object with a type field plus the fields listed here. You may use the helper file below or write them by hand.</p><p>Every message is an object with a type field holding the message's type, plus the fields listed for it.</p>
+<div class="scroll"><table><thead><tr><th>Type</th><th>Direction</th><th>Fields</th><th>What it holds</th></tr></thead><tbody><tr><td><code>fnx:ready</code></td><td>widget to frame</td><td>none</td><td>The widget can now hear messages. The frame sends settings, size, language and theme only after this.</td></tr><tr><td><code>fnx:settings</code></td><td>frame to widget</td><td><ul><li><code>settings</code> (object): The settings object as stored. Empty when nothing was saved yet.</li></ul></td><td>The widget's own saved settings, as last stored.</td></tr><tr><td><code>fnx:size</code></td><td>frame to widget</td><td><ul><li><code>size</code> (string): The size key, width and height in grid cells, as &quot;WxH&quot; (for example &quot;2x1&quot;).</li><li><code>w</code> (integer): Width in grid cells.</li><li><code>h</code> (integer): Height in grid cells.</li></ul></td><td>The box the widget is drawn in, sent first and again when the visitor resizes it.</td></tr><tr><td><code>fnx:language</code></td><td>frame to widget</td><td><ul><li><code>code</code> (string): The language code: en or ar.</li><li><code>direction</code> (string): The reading direction: ltr, or rtl for Arabic.</li></ul></td><td>The page's language, sent first and again when the visitor changes it.</td></tr><tr><td><code>fnx:theme</code></td><td>frame to widget</td><td><ul><li><code>mode</code> (string): light or dark.</li><li><code>variables</code> (object): The values of the CSS variables listed in cssVariables, by variable name. The frame also sets them on the widget's root element.</li></ul></td><td>The page's look, sent first and again when it changes.</td></tr><tr><td><code>fnx:save</code></td><td>widget to frame</td><td><ul><li><code>settings</code> (object): The whole new settings object, not only what changed. At most 64 KB.</li></ul></td><td>Save my settings. The only thing a widget can ask the frame to do.</td></tr></tbody></table></div>
+<h3>CSS variables</h3><p>The frame also hands the page's colours, font and corner radius to the widget as these CSS variables. Using them is your choice. Sample values:</p>
+<div class="scroll"><table><thead><tr><th>Variable</th><th>What it holds</th><th>Light</th><th>Dark</th></tr></thead><tbody><tr><td><code>--fnx-color-background</code></td><td>The page's background colour.</td><td><code>#ffffff</code></td><td><code>#17181a</code></td></tr><tr><td><code>--fnx-color-text</code></td><td>The main text colour.</td><td><code>#1a1a1a</code></td><td><code>#ececec</code></td></tr><tr><td><code>--fnx-color-muted</code></td><td>The colour of secondary text.</td><td><code>#5f6368</code></td><td><code>#9aa0a6</code></td></tr><tr><td><code>--fnx-color-accent</code></td><td>The accent colour, for buttons and highlights.</td><td><code>#1a73e8</code></td><td><code>#8ab4f8</code></td></tr><tr><td><code>--fnx-color-border</code></td><td>The colour of lines and borders.</td><td><code>#dadce0</code></td><td><code>#3c4043</code></td></tr><tr><td><code>--fnx-font-family</code></td><td>The page's font family.</td><td><code>system-ui, sans-serif</code></td><td><code>system-ui, sans-serif</code></td></tr><tr><td><code>--fnx-radius</code></td><td>The page's corner radius.</td><td><code>8px</code></td><td><code>8px</code></td></tr></tbody></table></div></section>
+<section id="helper"><h2>The helper file</h2><p>An optional small file that wraps the messages, so you write &quot;when the settings arrive, do this&quot; and &quot;save these settings&quot;. Copy it into your widget; do not load it from an address, because the frame blocks every address you did not declare. Copy this text into a file named fnx-widget.js:</p><pre><code>// fnx-widget.js: the optional helper for widgets. Copy it into your widget; do not load it from an address (the frame blocks undeclared addresses).
+((root) =&gt; {
+  const TYPES = {
+    ready: 'fnx:ready',
+    settings: 'fnx:settings',
+    size: 'fnx:size',
+    language: 'fnx:language',
+    theme: 'fnx:theme',
+    save: 'fnx:save',
+  };
+
+  const INCOMING = {
+    'fnx:settings': { name: 'settings', pick: (m) =&gt; m.settings },
+    'fnx:size': { name: 'size', pick: (m) =&gt; ({ size: m.size, w: m.w, h: m.h }) },
+    'fnx:language': { name: 'language', pick: (m) =&gt; ({ code: m.code, direction: m.direction }) },
+    'fnx:theme': { name: 'theme', pick: (m) =&gt; ({ mode: m.mode, variables: m.variables }) },
+  };
+
+  const create = (win) =&gt; {
+    const handlers = {};
+    const latest = {};
+
+    win.addEventListener('message', (event) =&gt; {
+      // Only the frame's own page may speak to the widget.
+      if (event.source !== win.parent) return;
+      const message = event.data;
+      if (!message || typeof message !== 'object') return;
+      const incoming = INCOMING[message.type];
+      if (!incoming) return;
+      latest[incoming.name] = incoming.pick(message);
+      if (handlers[incoming.name]) handlers[incoming.name](latest[incoming.name]);
+    });
+
+    return {
+      types: TYPES,
+      latest,
+      // Registers the functions to call as values arrive, then tells the frame the widget can hear.
+      // Pass any of: settings, size, language, theme. A value that already arrived is delivered at once.
+      start: (functions) =&gt; {
+        for (const name of Object.keys(functions || {})) {
+          handlers[name] = functions[name];
+          if (name in latest) functions[name](latest[name]);
+        }
+        win.parent.postMessage({ type: TYPES.ready }, '*');
+      },
+      // Sends the whole new settings object (at most 64 KB).
+      save: (settings) =&gt; {
+        win.parent.postMessage({ type: TYPES.save, settings }, '*');
+      },
+    };
+  };
+
+  root.createFnxWidget = create;
+  if (typeof root.addEventListener === 'function') root.fnxWidget = create(root);
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</code></pre><p>Then use it like this:</p><pre><code>fnxWidget.start({
+  settings: (settings) =&gt; render(settings),
+  size: ({ size, w, h }) =&gt; layout(w, h),
+  language: ({ code, direction }) =&gt; setLanguage(code, direction),
+  theme: ({ mode, variables }) =&gt; setTheme(mode),
+});
+
+fnxWidget.save({ ...currentSettings, unit: 'celsius' });</code></pre></section>
+<section id="rules"><h2>The rules</h2><p>Each rule has a number, what it asks, and the fix when it fails. Rules marked &quot;check&quot; fail the widget; &quot;advice&quot; and &quot;information&quot; never fail it.</p><article class="rule" id="WR-01" data-rule="WR-01"><h3>WR-01: The info file</h3>
+<div class="kind">Check · Checked by: the test page, the checks on your pull request</div>
+<p>The widget has a widget.json with its id, its name in English and Arabic, its author, its sizes, its outside addresses, its storage and its version.</p><p class="fix"><strong>The fix:</strong> Add widget.json to the widget's folder and fill in every field listed in the rulebook.</p><p>Messages you may see:</p><ul class="messages"><li>widget.json is missing or cannot be read as JSON.</li><li>The field &quot;{path}&quot; is missing.</li><li>The field &quot;{path}&quot; has a value that is not allowed.</li><li>The field &quot;{path}&quot; is not one the info file has.</li></ul></article>
+<article class="rule" id="WR-02" data-rule="WR-02"><h3>WR-02: One entry file</h3>
+<div class="kind">Check · Checked by: the test page, the checks on your pull request</div>
+<p>The entry file named in widget.json exists, and the build makes the widget into that one file. The first line of that file is `/*! fnx-widget &lt;json&gt; */`: the widget.json fields plus `&quot;words&quot;: {&quot;en&quot;: {...}, &quot;ar&quot;: {...}}`, all on one line. The store build writes it for you from widget.json and the words files; built-file.schema.json describes it.</p><p class="fix"><strong>The fix:</strong> Name the right file in the entry field of widget.json, and make the build write a single file.</p><p>Messages you may see:</p><ul class="messages"><li>The entry file &quot;{entry}&quot; named in widget.json was not found.</li><li>The build wrote {count} files ({names}); the widget must be one file.</li><li>The first line of the built file is missing or is not `/*! fnx-widget &lt;json&gt; */` with valid JSON.</li><li>The first line of the built file does not match {file}.</li></ul></article>
+<article class="rule" id="WR-03" data-rule="WR-03"><h3>WR-03: Words in English and Arabic</h3>
+<div class="kind">Check · Checked by: the test page, the checks on your pull request, the Stable reviewer</div>
+<p>words/en.json and words/ar.json exist, and every key in the English file is in the Arabic file. Arabic is written by meaning, in the term an Arabic institution would print on that screen, not word by word.</p><p class="fix"><strong>The fix:</strong> Add the missing keys to words/ar.json, with text that is not empty.</p><p>Messages you may see:</p><ul class="messages"><li>The file &quot;{file}&quot; is missing or cannot be read as JSON.</li><li>The key &quot;{key}&quot; is in words/en.json but missing or empty in words/ar.json.</li><li>The key &quot;{key}&quot; is in words/ar.json but not in words/en.json. This does not fail.</li></ul></article>
+<article class="rule" id="WR-04" data-rule="WR-04"><h3>WR-04: Icon, README and licence</h3>
+<div class="kind">Check · Checked by: the checks on your pull request, the Stable reviewer</div>
+<p>The widget has an icon.svg, a README.md that says what it does and what it contacts and why, and a LICENSE that is the MIT text.</p><p class="fix"><strong>The fix:</strong> Add the missing file. The LICENSE must be the standard MIT text (the year and the holder may be yours).</p><p>Messages you may see:</p><ul class="messages"><li>The file &quot;{file}&quot; is missing.</li><li>icon.svg is not an SVG picture.</li><li>icon.svg is {bytes} bytes; an icon may be at most {limit} bytes.</li><li>icon.svg contains &quot;{part}&quot;. An icon must be a plain picture: no script, no foreignObject, no event attributes and no address outside the file.</li><li>LICENSE is not the MIT text.</li></ul></article>
+<article class="rule" id="WR-05" data-rule="WR-05"><h3>WR-05: Lock file</h3>
+<div class="kind">Check · Checked by: the checks on your pull request</div>
+<p>A widget that installs npm packages commits package-lock.json, pnpm-lock.yaml or yarn.lock. A widget with no packages needs none.</p><p class="fix"><strong>The fix:</strong> Run the install once on your computer and commit the lock file it writes, beside package.json.</p><p>Messages you may see:</p><ul class="messages"><li>package.json lists packages, but there is no package-lock.json, pnpm-lock.yaml or yarn.lock.</li><li>The widget folder has more than one of package-lock.json, pnpm-lock.yaml and yarn.lock.</li><li>package.json or the lock file cannot be read.</li><li>The lock file has a package without a recorded fingerprint (integrity).</li></ul></article>
+<article class="rule" id="WR-06" data-rule="WR-06"><h3>WR-06: Size</h3>
+<div class="kind">Check · Checked by: the test page, the checks on your pull request</div>
+<p>Everything the widget downloads when it opens is at most 500,000 bytes compressed (gzip), not counting the shared React file. A widget that bundles its own React counts it fully.</p><p>Limit: <code>500,000</code> bytes</p><p class="fix"><strong>The fix:</strong> Make the widget smaller: drop unused code and images, or use the shared React file instead of bundling your own.</p><p>Messages you may see:</p><ul class="messages"><li>The widget downloads {bytes} bytes compressed when it opens; the limit is {limit}.</li><li>The browser does not tell the size of {count} downloaded file(s), so they are not counted in the size: {addresses}</li><li>The widget made {count} more downloads than the {limit} the check measures, so its size cannot be confirmed. Load fewer files when it opens.</li><li>The file {address} is larger than 20 MB uncompressed, so the check cannot measure it. Load a smaller file.</li></ul></article>
+<article class="rule" id="WR-07" data-rule="WR-07"><h3>WR-07: Outside addresses</h3>
+<div class="kind">Check · Checked by: the test page, the checks on your pull request, the Stable reviewer</div>
+<p>The widget contacts only the https addresses declared in widget.json, each with its reason (in English and Arabic) and when it is contacted. The frame blocks every other address. A link to a place on the same page (href=&quot;#section&quot;) works; a link to any other address counts as leaving the frame. WebRTC (RTCPeerConnection, RTCDataChannel) is blocked too, and any attempt to use it fails this rule. So is a frame inside the widget (iframe, frame, object, embed). The frame also blocks form submits, alert, confirm and prompt, downloads, pointer lock, browser storage and cookies; code that uses them fails the check. The load run opens the widget, watches it for 10 seconds and clicks each visible button and link once; contacts made later, by timers or after other actions, cannot all be seen, and the Stable review covers them.</p><p class="fix"><strong>The fix:</strong> Declare the address with a reason in both languages and a time in widget.json, or stop contacting it.</p><p>Messages you may see:</p><ul class="messages"><li>The field &quot;{path}&quot; is missing.</li><li>The field &quot;{path}&quot; has a value that is not allowed.</li><li>The field &quot;{path}&quot; is not one the info file has.</li><li>Storage is &quot;own&quot;, but no outside address is declared for it.</li><li>The widget contacted {address}, which is not declared in widget.json.</li><li>The widget moved its own frame to another address. The browser rule cannot stop that, and it sends data out of the frame.</li><li>The widget declares no outside address, but its code contains: {found}. That can move the frame to another address and send out what the widget knows.</li><li>The widget's code contains: {found}. The homepage's frame allows scripts only, so this does nothing there. Instead: save from a button's click and from Enter in the field (a keydown listener), with no form submit; show a message or a two-button question inside the card instead of alert, confirm or prompt; keep settings with the &quot;fnx:save&quot; message instead of storage or cookies; to give the user a file, show its text in the card.</li><li>The widget declares no outside address, but its code contains a dns-prefetch or preconnect link, which opens a connection to an address the frame does not list.</li><li>The widget tried to use WebRTC (RTCPeerConnection or RTCDataChannel), which can send data to any address and is not allowed. The frame blocks it.</li><li>The widget tried to make a nested frame (iframe, frame, object or embed). A nested frame is not allowed: it could reach WebRTC, which sends data to any address. The frame blocks it.</li></ul></article>
+<article class="rule" id="WR-08" data-rule="WR-08"><h3>WR-08: Loads without errors</h3>
+<div class="kind">Check · Checked by: the test page, the checks on your pull request</div>
+<p>The widget opens and runs its first screen without an error.</p><p class="fix"><strong>The fix:</strong> Open the widget in the test page, read the error it shows and fix it.</p><p>Messages you may see:</p><ul class="messages"><li>The widget raised an error while opening: {error}</li></ul></article>
+<article class="rule" id="WR-09" data-rule="WR-09"><h3>WR-09: Right to left</h3>
+<div class="kind">Check · Checked by: the test page, the Stable reviewer</div>
+<p>In Arabic the widget lays out from right to left.</p><p class="fix"><strong>The fix:</strong> Use the direction the frame sends with the language message, and use logical start and end instead of left and right.</p></article>
+<article class="rule" id="WR-10" data-rule="WR-10"><h3>WR-10: Works offline</h3>
+<div class="kind">Check · Checked by: the Stable reviewer</div>
+<p>After the first load the widget runs with no network. The test page has no offline switch; the Stable reviewer checks it.</p><p class="fix"><strong>The fix:</strong> Keep what the widget needs in its own file and in its saved settings, and show the last known data when the network is gone.</p></article>
+<article class="rule" id="WR-11" data-rule="WR-11"><h3>WR-11: A new commit needs a new version</h3>
+<div class="kind">Check · Checked by: the checks on your pull request</div>
+<p>When the pointer's commit changes, the version in widget.json changes too, and is higher than the highest version the store has for this id.</p><p class="fix"><strong>The fix:</strong> Raise the version in widget.json, commit, and put the new commit id in the pointer file.</p><p>Messages you may see:</p><ul class="messages"><li>The version {version} is not higher than {highest}, the highest version the store has for this widget.</li></ul></article>
+<article class="rule" id="WR-12" data-rule="WR-12"><h3>WR-12: No known-bad packages</h3>
+<div class="kind">Check · Checked by: the checks on your pull request</div>
+<p>npm audit on the lock file finds no critical problem. High, moderate and low problems are listed and never fail.</p><p class="fix"><strong>The fix:</strong> Update or replace the package named in the message.</p><p>Messages you may see:</p><ul class="messages"><li>The package &quot;{package}&quot; has a critical problem.</li></ul></article>
+<article class="rule" id="WR-13" data-rule="WR-13"><h3>WR-13: Only the listed messages</h3>
+<div class="kind">Check · Checked by: the test page, the Stable reviewer</div>
+<p>The widget talks to the frame only with the messages in messages.json.</p><p class="fix"><strong>The fix:</strong> Use only the messages listed in the rulebook, or the helper file that wraps them.</p><p>Messages you may see:</p><ul class="messages"><li>The widget sent a message of type &quot;{type}&quot;, which is not in the message list.</li></ul></article>
+<article class="rule" id="WR-14" data-rule="WR-14"><h3>WR-14: Colours, font and corners</h3>
+<div class="kind">Advice · Checked by: nobody: it is for you to know</div>
+<p>The frame hands the page's colours, font and corner radius to the widget as CSS variables. Using them is the author's choice; it is advice, not a rule that fails.</p><p class="fix"><strong>The fix:</strong> Use the variables in your styles if you want the widget to match light and dark.</p></article>
+<article class="rule" id="WR-15" data-rule="WR-15"><h3>WR-15: The sealed frame</h3>
+<div class="kind">Information · Checked by: the test page</div>
+<p>The widget runs in a frame sealed with sandbox=&quot;allow-scripts&quot;. It has no storage of its own: no localStorage, no IndexedDB, no cookies. It keeps anything between visits only through the &quot;save my settings&quot; message (64 KB). It cannot reach another widget or the homepage. The homepage downloads and checks the widget's file and builds the frame's page, so a widget never loads its own code or other scripts: script addresses are blocked.</p><p class="fix"><strong>The fix:</strong> Keep data through the save message, put all code in the one built file, and do not load scripts from an address.</p></article>
+<article class="rule" id="WR-16" data-rule="WR-16"><h3>WR-16: Outside calls from the sealed frame</h3>
+<div class="kind">Information · Checked by: the test page</div>
+<p>Every request the widget makes to a declared address carries the header Origin: null. A service the widget uses must allow that, either with Access-Control-Allow-Origin: * or with the literal null. A service that allows only named sites fails inside the frame. The test page shows such a failure as a finding. The load run sees only the first 10 seconds and one click on each control, so a failure that happens later is not seen; the Stable review covers it.</p><p class="fix"><strong>The fix:</strong> Choose a service that allows any origin, or set its Access-Control-Allow-Origin header to * or null.</p><p>Messages you may see:</p><ul class="messages"><li>The request to {address} failed inside the sealed frame, which sends &quot;Origin: null&quot;. The service must allow it with Access-Control-Allow-Origin: * or null.</li></ul></article></section>
+<section id="checks"><h2>Where each rule is checked</h2><p>The test page checks what it can from the built file alone. Everything that needs your repo or the store (lock file, licence, version, known-bad packages) is checked when you open the pull request. A person reads the rest before a widget becomes Stable.</p><div class="scroll"><table><thead><tr><th>Rule</th><th>Checked by</th></tr></thead><tbody><tr><td><a href="#WR-01">WR-01</a> The info file</td><td>the test page, the checks on your pull request</td></tr><tr><td><a href="#WR-02">WR-02</a> One entry file</td><td>the test page, the checks on your pull request</td></tr><tr><td><a href="#WR-03">WR-03</a> Words in English and Arabic</td><td>the test page, the checks on your pull request, the Stable reviewer</td></tr><tr><td><a href="#WR-04">WR-04</a> Icon, README and licence</td><td>the checks on your pull request, the Stable reviewer</td></tr><tr><td><a href="#WR-05">WR-05</a> Lock file</td><td>the checks on your pull request</td></tr><tr><td><a href="#WR-06">WR-06</a> Size</td><td>the test page, the checks on your pull request</td></tr><tr><td><a href="#WR-07">WR-07</a> Outside addresses</td><td>the test page, the checks on your pull request, the Stable reviewer</td></tr><tr><td><a href="#WR-08">WR-08</a> Loads without errors</td><td>the test page, the checks on your pull request</td></tr><tr><td><a href="#WR-09">WR-09</a> Right to left</td><td>the test page, the Stable reviewer</td></tr><tr><td><a href="#WR-10">WR-10</a> Works offline</td><td>the Stable reviewer</td></tr><tr><td><a href="#WR-11">WR-11</a> A new commit needs a new version</td><td>the checks on your pull request</td></tr><tr><td><a href="#WR-12">WR-12</a> No known-bad packages</td><td>the checks on your pull request</td></tr><tr><td><a href="#WR-13">WR-13</a> Only the listed messages</td><td>the test page, the Stable reviewer</td></tr><tr><td><a href="#WR-14">WR-14</a> Colours, font and corners</td><td>nobody: it is for you to know</td></tr><tr><td><a href="#WR-15">WR-15</a> The sealed frame</td><td>the test page</td></tr><tr><td><a href="#WR-16">WR-16</a> Outside calls from the sealed frame</td><td>the test page</td></tr></tbody></table></div></section>
+</main>
+</body>
+</html>
