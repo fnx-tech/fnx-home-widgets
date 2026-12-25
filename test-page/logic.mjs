@@ -93,6 +93,24 @@ export async function filesFromLink(link, fetchBytes, language) {
   }
 }
 
+const hex = (buffer) => [...new Uint8Array(buffer)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+
+/**
+ * Downloads the shared React file when the widget's info says `"react": true`, and only then; `shared` is `rules.sharedReact` ({ address, sha256 }).
+ * `fetchBytes(address)` resolves to a Uint8Array or rejects. Returns { text: null } when the widget does not use it, { text } when the file matches its fingerprint,
+ * { failed: true } when the download fails or the fingerprint differs; a failed file is never handed on.
+ */
+export async function loadSharedReact(info, shared, fetchBytes) {
+  if (info?.react !== true) return { text: null };
+  try {
+    const bytes = await fetchBytes(shared.address);
+    const digest = hex(await crypto.subtle.digest('SHA-256', bytes));
+    return digest === shared.sha256 ? { text: new TextDecoder().decode(bytes) } : { failed: true };
+  } catch {
+    return { failed: true };
+  }
+}
+
 /** The four messages the frame sends a widget once it says ready, in the order the message list names them. */
 export function messagesFor({ messages, settings, size, language, mode }) {
   const typeOf = (name) => messages.messages.find((message) => message.name === name).type;

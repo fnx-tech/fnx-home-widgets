@@ -34,6 +34,8 @@ export const WORDS = {
     fetchNotOk: 'The address {address} answered with an error ({status}).',
     badLink: 'This is not a web address: {address}',
     noEntry: 'No built file was found among the files. Drop the built .js file too.',
+    reactFailed:
+      'The shared React file could not be loaded, or it is not the file the rulebook names, so the widget was not run. Check your connection and open the page again.',
     frameHolder: 'The widget is shown in a sealed frame: it has no storage of its own and no access to this page.',
   },
   ar: {
@@ -70,6 +72,7 @@ export const WORDS = {
     fetchNotOk: 'ردّ العنوان {address} بخطأ ({status}).',
     badLink: 'هذا ليس عنوان ويب: {address}',
     noEntry: 'لم يوجد ملف مبني بين الملفات. أسقط ملف ‎.js‎ المبني أيضًا.',
+    reactFailed: 'تعذّر تحميل ملف React المشترك، أو أنه ليس الملف الذي يذكره كتاب القواعد، فلم تُشغَّل البطاقة. تحقق من اتصالك ثم افتح الصفحة من جديد.',
     frameHolder: 'تُعرض البطاقة داخل إطار مغلق: ليس لها تخزين خاص ولا وصول إلى هذه الصفحة.',
   },
 };

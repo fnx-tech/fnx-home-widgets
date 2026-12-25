@@ -63,17 +63,18 @@ function readReport(message) {
 const withProbe = (page, nonce) => page.replace('<div id="root"></div>\n', `<div id="root"></div>\n<script nonce="${nonce}">${frameProbe}</script>\n`);
 
 /**
- * Puts one widget into one box. `types` holds the message types `ready` and `save` from the message list. Returns { element, send(messages), dispose() }.
+ * Puts one widget into one box; `react` is the checked text of the shared React file when the widget's info asks for it, otherwise absent.
+ * `types` holds the message types `ready` and `save` from the message list. Returns { element, send(messages), dispose() }.
  * `onSent(type)` is called for every message the widget sends; `onSave(settings)` for a save within the size limit; `onSaveTooBig()` otherwise;
  * `onReport()` when the frame has told what it contacted or downloaded (read it with `measureLoad()`).
  */
-export function mountFrame({ doc, win, box, code, info, types, onSent, onSave, onSaveTooBig, onReady, onReport }) {
+export function mountFrame({ doc, win, box, code, react, info, types, onSent, onSave, onSaveTooBig, onReady, onReport }) {
   const element = doc.createElement('iframe');
   element.setAttribute('sandbox', FRAME_SANDBOX);
   element.title = box.key;
   element.style.cssText = `width:${box.width}px;height:${box.height}px;border:0;display:block`;
   const nonce = makeNonce();
-  element.srcdoc = withProbe(buildFrameDocument({ code, outside: info?.outside ?? [], nonce }), nonce);
+  element.srcdoc = withProbe(buildFrameDocument({ code, react, outside: info?.outside ?? [], nonce }), nonce);
 
   // A sealed frame's messages all come from the origin "null", so the sender is told apart by its window.
   const listener = (event) => {

@@ -1,13 +1,26 @@
 import { runChecks } from '../checker/checker.mjs';
 import { measureLoad, mountFrame } from './frame.mjs';
-import { describeBoxes, directionFor, filesFromLink, inputFromFiles, linkFromSearch, messagesFor, renderFindings, say } from './logic.mjs';
+import { describeBoxes, directionFor, filesFromLink, inputFromFiles, linkFromSearch, loadSharedReact, messagesFor, renderFindings, say } from './logic.mjs';
 import { WORDS } from './words.mjs';
 
 const $ = (selector) => document.querySelector(selector);
 const readJson = async (name) => (await fetch(new URL(`../rulebook/${name}`, import.meta.url))).json();
 
-const state = { language: 'en', mode: 'light', files: null, frames: [], settings: new Map(), sent: [], status: null, notice: null };
+const state = {
+  language: 'en',
+  mode: 'light',
+  files: null,
+  frames: [],
+  settings: new Map(),
+  sent: [],
+  status: null,
+  notice: null,
+  react: null,
+  reactFailed: false,
+};
 let book = null;
+// The shared React file is read from this site, so the page contacts no other address.
+const REACT_URL = new URL('../helper/react-19.3.js', import.meta.url).href;
 
 const fetchBytes = async (address) => {
   const response = await fetch(address);
@@ -56,9 +69,10 @@ function mountBoxes() {
   const boxes = describeBoxes(input.info);
   if (!input.entry) state.status = (language) => say(language, 'noEntry');
   else if (boxes.length === 0) state.status = (language) => say(language, 'noSizes');
+  else if (state.reactFailed) state.status = (language) => say(language, 'reactFailed');
   const code = input.entry ? new TextDecoder().decode(input.entry.bytes) : null;
   for (const box of boxes) {
-    if (code === null) break;
+    if (code === null || state.reactFailed) break;
     const figure = document.createElement('figure');
     const caption = document.createElement('figcaption');
     figure.append(caption);
@@ -67,6 +81,7 @@ function mountBoxes() {
       win: window,
       box,
       code,
+      react: state.react,
       info: input.info,
       types: types(),
       onSent: (type) => {
@@ -107,7 +122,11 @@ async function open(files) {
   state.settings = new Map();
   state.notice = null;
   state.status = null;
-  const name = inputFromFiles(files).info?.name;
+  const info = inputFromFiles(files).info;
+  const name = info?.name;
+  const shared = await loadSharedReact(info, { ...book.rules.sharedReact, address: REACT_URL }, fetchBytes);
+  state.react = shared.text ?? null;
+  state.reactFailed = shared.failed === true;
   mountBoxes();
   if (!state.status) state.status = (language) => say(language, 'loaded', { name: name?.[language] ?? say(language, 'unnamed') });
   applyPageWords();

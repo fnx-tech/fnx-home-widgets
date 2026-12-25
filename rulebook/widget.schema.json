@@ -80,6 +80,10 @@
       "type": "string",
       "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
     },
+    "react": {
+      "description": "true when the widget uses the shared React file: the page puts it into the widget's frame ahead of the widget's code, and the widget finds the globals React and ReactDOM.",
+      "type": "boolean"
+    },
     "entry": {
       "description": "The file the widget runs: the built single file, or the file the build script writes.",
       "type": "string",

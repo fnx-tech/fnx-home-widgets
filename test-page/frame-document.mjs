@@ -1,4 +1,4 @@
-// The homepage's frame page builder (app/src/platform/widgets/frameDocument.ts) in plain JavaScript; a test fails when the two behave differently.
+// The homepage's frame page builder (app/src/platform/widgets/frameDocument.ts) in plain JavaScript; a test fails when the two behave differently (the shared React text is written as its own script between the loader's and the widget's).
 import { frameLoader } from './frame-loader.mjs';
 
 const NONCE = /^[A-Za-z0-9+/_-]{16,}={0,2}$/;
@@ -62,8 +62,8 @@ export function contentSecurityPolicy(outside, nonce) {
   ].join('; ');
 }
 
-/** The whole page: `code` is the widget's file as text, `outside` its declared addresses, `nonce` one random key per frame. */
-export function buildFrameDocument({ code, outside, nonce }) {
+/** The whole page: `code` is the widget's file as text, `outside` its declared addresses, `nonce` one random key per frame; `react` is the shared React file's text, or absent when the widget does not use it. */
+export function buildFrameDocument({ code, outside, nonce, react }) {
   if (!NONCE.test(nonce)) throw new Error('The frame needs a random key of at least 16 characters.');
   const policy = contentSecurityPolicy(outside, nonce);
   return [
@@ -77,6 +77,7 @@ export function buildFrameDocument({ code, outside, nonce }) {
     '<body>',
     '<div id="root"></div>',
     `<script nonce="${nonce}">${escapeForInlineScript(frameLoader)}\nfnxFrameLoader.start(window);</script>`,
+    ...(typeof react === 'string' ? [`<script nonce="${nonce}">${escapeForInlineScript(react)}</script>`] : []),
     `<script nonce="${nonce}">${escapeForInlineScript(code)}</script>`,
     '</body>',
     '</html>',

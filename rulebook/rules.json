@@ -7,7 +7,9 @@
   },
   "sharedReact": {
     "name": "react-19.3.js",
-    "address": "https://fnx.tools/widgets/react-19.3.js"
+    "address": "https://fnx.tools/widgets/react-19.3.js",
+    "sha256": "a309e5ac2e1066bb00005c05879d4ae2a43ddabc1e11aa30ca9294ca79fa0c8a",
+    "globals": ["React", "ReactDOM"]
   },
   "places": ["test-page", "store", "reviewer"],
   "rules": [
